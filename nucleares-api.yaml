@@ -1,0 +1,676 @@
+openapi: 3.0.3
+info:
+  title: Nuclear Reactor Simulator API
+  description: |
+    API for interacting with a nuclear reactor simulator. This API provides read access
+    to hundreds of reactor variables and write access to control variables.
+
+    The simulator includes:
+    - Core reactor status and control
+    - Coolant systems (primary and secondary loops)
+    - Steam generators and turbines
+    - Emergency systems
+    - Chemical systems
+    - Power generation monitoring
+
+  version: 2.2.25.203
+  contact:
+    name: Nuclear Reactor Simulator
+servers:
+  - url: http://172.17.0.1:8080
+    description: Local simulator instance
+
+paths:
+  /:
+    get:
+      summary: Get root API information
+      description: Returns an HTML page listing all available GET and POST variables with links
+      operationId: getRootInfo
+      responses:
+        "200":
+          description: HTML page with variable listing
+          content:
+            text/html:
+              schema:
+                type: string
+                example: |
+                  <html>
+                  <p>==== GET ====</p>
+                  <p>To get one of the following variables, make a GET request to '/?variable=VARNAME'</p>
+                  </html>
+
+    parameters:
+      - name: variable
+        in: query
+        required: false
+        description: The variable name to read (GET) or write (POST)
+        schema:
+          type: string
+          enum:
+            # Game/System Info
+            - GAME_VERSION
+            - GAME_DIFFICULTY
+            - GAME_SIM_SPEED
+            - TIME
+            - TIME_STAMP
+            - TIME_DAY
+            - ALARMS_ACTIVE
+            - AMBIENT_TEMPERATURE
+            - WEATHER_FORECAST_JSON
+
+            # Core Reactor
+            - CORE_TEMP
+            - CORE_TEMP_OPERATIVE
+            - CORE_TEMP_MAX
+            - CORE_TEMP_MIN
+            - CORE_TEMP_RESIDUAL
+            - CORE_PRESSURE
+            - CORE_PRESSURE_MAX
+            - CORE_PRESSURE_OPERATIVE
+            - CORE_INTEGRITY
+            - CORE_WEAR
+            - CORE_STATE
+            - CORE_STATE_CRITICALITY
+            - CORE_CRITICAL_MASS_REACHED
+            - CORE_CRITICAL_MASS_REACHED_COUNTER
+            - CORE_IMMINENT_FUSION
+            - CORE_READY_FOR_START
+            - CORE_STEAM_PRESENT
+            - CORE_HIGH_STEAM_PRESENT
+            - CORE_OPERATION_MODE
+            - CORE_FACTOR
+            - CORE_FACTOR_CHANGE
+            - CORE_POOL_PUMP
+            - CORE_POOL_COOLANT_TANK_VOLUME
+            - CORE_PRIMARY_CIRCUIT_COOLING_TANK_VOLUME
+            - CORE_EXTERNAL_COOLANT_RESERVOIR_VOLUME
+
+            # Core Fuel (Bays 1-9)
+            - CORE_FUEL_AVG_FISSIONABLE
+            - CORE_FUEL_AVG_TEMPERATURE
+            - CORE_FUEL_AVG_POWER_FACTOR
+            - CORE_FUEL_1_TEMPERATURE
+            - CORE_FUEL_1_FISSIONABLE
+            - CORE_FUEL_1_POWER_FACTOR
+            - CORE_BAY_1_STATE
+            - CORE_BAY_1_HATCH_OPEN
+            - CORE_FUEL_2_TEMPERATURE
+            - CORE_FUEL_2_FISSIONABLE
+            - CORE_FUEL_2_POWER_FACTOR
+            - CORE_BAY_2_STATE
+            - CORE_BAY_2_HATCH_OPEN
+            - CORE_FUEL_3_TEMPERATURE
+            - CORE_FUEL_3_FISSIONABLE
+            - CORE_FUEL_3_POWER_FACTOR
+            - CORE_BAY_3_STATE
+            - CORE_BAY_3_HATCH_OPEN
+            - CORE_FUEL_4_TEMPERATURE
+            - CORE_FUEL_4_FISSIONABLE
+            - CORE_FUEL_4_POWER_FACTOR
+            - CORE_BAY_4_STATE
+            - CORE_BAY_4_HATCH_OPEN
+            - CORE_FUEL_5_TEMPERATURE
+            - CORE_FUEL_5_FISSIONABLE
+            - CORE_FUEL_5_POWER_FACTOR
+            - CORE_BAY_5_STATE
+            - CORE_BAY_5_HATCH_OPEN
+            - CORE_FUEL_6_TEMPERATURE
+            - CORE_FUEL_6_FISSIONABLE
+            - CORE_FUEL_6_POWER_FACTOR
+            - CORE_BAY_6_STATE
+            - CORE_BAY_6_HATCH_OPEN
+            - CORE_FUEL_7_TEMPERATURE
+            - CORE_FUEL_7_FISSIONABLE
+            - CORE_FUEL_7_POWER_FACTOR
+            - CORE_BAY_7_STATE
+            - CORE_BAY_7_HATCH_OPEN
+            - CORE_FUEL_8_TEMPERATURE
+            - CORE_FUEL_8_FISSIONABLE
+            - CORE_FUEL_8_POWER_FACTOR
+            - CORE_BAY_8_STATE
+            - CORE_BAY_8_HATCH_OPEN
+            - CORE_FUEL_9_TEMPERATURE
+            - CORE_FUEL_9_FISSIONABLE
+            - CORE_FUEL_9_POWER_FACTOR
+            - CORE_BAY_9_STATE
+            - CORE_BAY_9_HATCH_OPEN
+
+            # Radiation & Chemistry
+            - CORE_IODINE_GENERATION
+            - CORE_IODINE_CUMULATIVE
+            - CORE_XENON_GENERATION
+            - CORE_XENON_CUMULATIVE
+            - CHEM_TRUCK_IN_ZONE
+            - CHEM_TRUCK_CONNECTED
+            - CHEM_BORON_DOSAGE_ORDERED
+            - CHEM_BORON_DOSAGE_ACTUAL
+            - CHEM_BORON_FILTER_ORDERED
+            - CHEM_BORON_FILTER_ACTUAL
+            - CHEM_BORON_PPM
+
+            # Chemical Pumps
+            - CHEMICAL_DOSING_PUMP_STATUS
+            - CHEMICAL_DOSING_PUMP_DRY_STATUS
+            - CHEMICAL_DOSING_PUMP_OVERLOAD_STATUS
+            - CHEMICAL_FILTER_PUMP_STATUS
+            - CHEMICAL_FILTER_PUMP_DRY_STATUS
+            - CHEMICAL_FILTER_PUMP_OVERLOAD_STATUS
+            - CHEMICAL_CLEANING_PUMP_STATUS
+            - CHEMICAL_CLEANING_PUMP_DRY_STATUS
+            - CHEMICAL_CLEANING_PUMP_OVERLOAD_STATUS
+
+            # Control Rods
+            - RODS_STATUS
+            - RODS_MOVEMENT_SPEED
+            - RODS_MOVEMENT_SPEED_DECREASED_HIGH_TEMPERATURE
+            - RODS_DEFORMED
+            - RODS_TEMPERATURE
+            - RODS_MAX_TEMPERATURE
+            - RODS_POS_ORDERED
+            - RODS_POS_ACTUAL
+            - RODS_POS_REACHED
+            - RODS_QUANTITY
+            - RODS_ALIGNED
+            - ROD_BANK_POS_0_ORDERED
+            - ROD_BANK_POS_0_ACTUAL
+            - ROD_BANK_POS_1_ORDERED
+            - ROD_BANK_POS_1_ACTUAL
+            - ROD_BANK_POS_2_ORDERED
+            - ROD_BANK_POS_2_ACTUAL
+            - ROD_BANK_POS_3_ORDERED
+            - ROD_BANK_POS_3_ACTUAL
+            - ROD_BANK_POS_4_ORDERED
+            - ROD_BANK_POS_4_ACTUAL
+            - ROD_BANK_POS_5_ORDERED
+            - ROD_BANK_POS_5_ACTUAL
+            - ROD_BANK_POS_6_ORDERED
+            - ROD_BANK_POS_6_ACTUAL
+            - ROD_BANK_POS_7_ORDERED
+            - ROD_BANK_POS_7_ACTUAL
+            - ROD_BANK_POS_8_ORDERED
+            - ROD_BANK_POS_8_ACTUAL
+
+            # Primary Coolant Loop
+            - COOLANT_CORE_STATE
+            - COOLANT_CORE_PRESSURE
+            - COOLANT_CORE_MAX_PRESSURE
+            - COOLANT_CORE_VESSEL_TEMPERATURE
+            - COOLANT_CORE_QUANTITY_IN_VESSEL
+            - COOLANT_CORE_PRIMARY_LOOP_LEVEL
+            - COOLANT_CORE_FLOW_IN
+            - COOLANT_CORE_FLOW_OUT
+            - COOLANT_CORE_FLOW_SPEED
+            - COOLANT_CORE_FLOW_ORDERED_SPEED
+            - COOLANT_CORE_FLOW_REACHED_SPEED
+            - COOLANT_CORE_QUANTITY_CIRCULATION_PUMPS_PRESENT
+            - COOLANT_CORE_QUANTITY_FREIGHT_PUMPS_PRESENT
+
+            # Primary Coolant Circulation Pumps (0-2)
+            - COOLANT_CORE_CIRCULATION_PUMP_0_STATUS
+            - COOLANT_CORE_CIRCULATION_PUMP_0_DRY_STATUS
+            - COOLANT_CORE_CIRCULATION_PUMP_0_OVERLOAD_STATUS
+            - COOLANT_CORE_CIRCULATION_PUMP_0_ORDERED_SPEED
+            - COOLANT_CORE_CIRCULATION_PUMP_0_SPEED
+            - COOLANT_CORE_CIRCULATION_PUMP_0_CAPACITY
+            - COOLANT_CORE_CIRCULATION_PUMP_1_STATUS
+            - COOLANT_CORE_CIRCULATION_PUMP_1_DRY_STATUS
+            - COOLANT_CORE_CIRCULATION_PUMP_1_OVERLOAD_STATUS
+            - COOLANT_CORE_CIRCULATION_PUMP_1_ORDERED_SPEED
+            - COOLANT_CORE_CIRCULATION_PUMP_1_SPEED
+            - COOLANT_CORE_CIRCULATION_PUMP_1_CAPACITY
+            - COOLANT_CORE_CIRCULATION_PUMP_2_STATUS
+            - COOLANT_CORE_CIRCULATION_PUMP_2_DRY_STATUS
+            - COOLANT_CORE_CIRCULATION_PUMP_2_OVERLOAD_STATUS
+            - COOLANT_CORE_CIRCULATION_PUMP_2_ORDERED_SPEED
+            - COOLANT_CORE_CIRCULATION_PUMP_2_SPEED
+            - COOLANT_CORE_CIRCULATION_PUMP_2_CAPACITY
+
+            # Secondary Coolant Loops (0-2)
+            - COOLANT_SEC_0_VOLUME
+            - COOLANT_SEC_0_LIQUID_VOLUME
+            - COOLANT_SEC_0_PRESSURE
+            - COOLANT_SEC_0_TEMPERATURE
+            - COOLANT_SEC_1_VOLUME
+            - COOLANT_SEC_1_LIQUID_VOLUME
+            - COOLANT_SEC_1_PRESSURE
+            - COOLANT_SEC_1_TEMPERATURE
+            - COOLANT_SEC_2_VOLUME
+            - COOLANT_SEC_2_LIQUID_VOLUME
+            - COOLANT_SEC_2_PRESSURE
+            - COOLANT_SEC_2_TEMPERATURE
+
+            # Secondary Coolant Circulation Pumps (0-2)
+            - COOLANT_SEC_CIRCULATION_PUMP_0_STATUS
+            - COOLANT_SEC_CIRCULATION_PUMP_0_DRY_STATUS
+            - COOLANT_SEC_CIRCULATION_PUMP_0_OVERLOAD_STATUS
+            - COOLANT_SEC_CIRCULATION_PUMP_0_ORDERED_SPEED
+            - COOLANT_SEC_CIRCULATION_PUMP_0_SPEED
+            - COOLANT_SEC_CIRCULATION_PUMP_0_CAPACITY
+            - COOLANT_SEC_CIRCULATION_PUMP_1_STATUS
+            - COOLANT_SEC_CIRCULATION_PUMP_1_DRY_STATUS
+            - COOLANT_SEC_CIRCULATION_PUMP_1_OVERLOAD_STATUS
+            - COOLANT_SEC_CIRCULATION_PUMP_1_ORDERED_SPEED
+            - COOLANT_SEC_CIRCULATION_PUMP_1_SPEED
+            - COOLANT_SEC_CIRCULATION_PUMP_1_CAPACITY
+            - COOLANT_SEC_CIRCULATION_PUMP_2_STATUS
+            - COOLANT_SEC_CIRCULATION_PUMP_2_DRY_STATUS
+            - COOLANT_SEC_CIRCULATION_PUMP_2_OVERLOAD_STATUS
+            - COOLANT_SEC_CIRCULATION_PUMP_2_ORDERED_SPEED
+            - COOLANT_SEC_CIRCULATION_PUMP_2_SPEED
+            - COOLANT_SEC_CIRCULATION_PUMP_2_CAPACITY
+
+            # Steam Generators (0-2)
+            - STEAM_GEN_0_STATUS
+            - STEAM_GEN_0_OUTLET
+            - STEAM_GEN_0_EVAPORATED
+            - STEAM_GEN_0_BOILING_POINT
+            - STEAM_GEN_0_INLET
+            - STEAM_GEN_0_RETURN_FLOW_PLUS_CONDENSED
+            - STEAM_GEN_0_VENT_SWITCH
+            - STEAM_GEN_1_STATUS
+            - STEAM_GEN_1_OUTLET
+            - STEAM_GEN_1_EVAPORATED
+            - STEAM_GEN_1_BOILING_POINT
+            - STEAM_GEN_1_INLET
+            - STEAM_GEN_1_RETURN_FLOW_PLUS_CONDENSED
+            - STEAM_GEN_1_VENT_SWITCH
+            - STEAM_GEN_2_STATUS
+            - STEAM_GEN_2_OUTLET
+            - STEAM_GEN_2_EVAPORATED
+            - STEAM_GEN_2_BOILING_POINT
+            - STEAM_GEN_2_INLET
+            - STEAM_GEN_2_RETURN_FLOW_PLUS_CONDENSED
+            - STEAM_GEN_2_VENT_SWITCH
+
+            # Steam Turbines (0-2)
+            - STEAM_TURBINE_0_RPM
+            - STEAM_TURBINE_0_TEMPERATURE
+            - STEAM_TURBINE_0_PRESSURE
+            - STEAM_TURBINE_0_TORQUE
+            - STEAM_TURBINE_0_INSTALLED
+            - STEAM_TURBINE_0_BYPASS_ACTUAL
+            - STEAM_TURBINE_1_RPM
+            - STEAM_TURBINE_1_TEMPERATURE
+            - STEAM_TURBINE_1_PRESSURE
+            - STEAM_TURBINE_1_TORQUE
+            - STEAM_TURBINE_1_INSTALLED
+            - STEAM_TURBINE_1_BYPASS_ACTUAL
+            - STEAM_TURBINE_2_RPM
+            - STEAM_TURBINE_2_TEMPERATURE
+            - STEAM_TURBINE_2_PRESSURE
+            - STEAM_TURBINE_2_TORQUE
+            - STEAM_TURBINE_2_INSTALLED
+            - STEAM_TURBINE_2_BYPASS_ACTUAL
+
+            # Main Steam Control Valves
+            - MSCV_0_OPENING_ACTUAL
+            - MSCV_1_OPENING_ACTUAL
+            - MSCV_2_OPENING_ACTUAL
+
+            # Condenser
+            - CONDENSER_VACUUM
+            - CONDENSER_VACUUM_RELIEF_VALVE_OPENING
+            - CONDENSER_VACUUM_PUMP_ACTIVE
+            - CONDENSER_VACUUM_PUMP_MODE
+            - CONDENSER_VACUUM_PUMP_POWER
+            - CONDENSER_CIRCULATION_PUMP_ACTIVE
+            - CONDENSER_CIRCULATION_PUMP_OVERLOAD_STATUS
+            - CONDENSER_CIRCULATION_PUMP_SPEED
+            - CONDENSER_CIRCULATION_PUMP_ORDERED_SPEED
+            - CONDENSER_CIRCULATION_PUMP_SWITCH
+            - CONDENSER_TEMPERATURE
+            - CONDENSER_VOLUME
+            - CONDENSER_VAPOR_VOLUME
+            - CONDENSER_CONDENSATE_FLOW_RATE
+            - CONDENSER_EXTRACTION_FLOW_RATE
+            - CONDENSER_COOLANT_EVAPORATED
+            - CONDENSER_PRESSURE
+
+            # Steam Ejector
+            - STEAM_EJECTOR_MOTIVE
+            - STEAM_EJECTOR_STARTUP_MOTIVE_VALVE_ORDERED
+            - STEAM_EJECTOR_STARTUP_MOTIVE_VALVE_ACTUAL
+            - STEAM_EJECTOR_OPERATIONAL_MOTIVE_VALVE_ORDERED
+            - STEAM_EJECTOR_OPERATIONAL_MOTIVE_VALVE_ACTUAL
+            - STEAM_EJECTOR_CONDENSER_RETURN_VALVE_ORDERED
+            - STEAM_EJECTOR_CONDENSER_RETURN_VALVE_ACTUAL
+
+            # Vacuum Retention Tank
+            - VACUUM_RETENTION_TANK_VOLUME
+            - VACUUM_RETENTION_TANK_PRESSURE
+
+            # Generators (0-2)
+            - GENERATOR_0_KW
+            - GENERATOR_0_V
+            - GENERATOR_0_A
+            - GENERATOR_0_HERTZ
+            - GENERATOR_0_BREAKER
+            - GENERATOR_1_KW
+            - GENERATOR_1_V
+            - GENERATOR_1_A
+            - GENERATOR_1_HERTZ
+            - GENERATOR_1_BREAKER
+            - GENERATOR_2_KW
+            - GENERATOR_2_V
+            - GENERATOR_2_A
+            - GENERATOR_2_HERTZ
+            - GENERATOR_2_BREAKER
+
+            # Power
+            - POWER_FROM_TURBINE_KW
+            - POWER_FROM_EXTERNAL_KW
+            - POWER_DEMAND_MW
+            - POWER_MAX_THEORETICAL_FINAL_PLANT_OUTPUT_MW
+            - POWER_MAX_THEORETICAL_PLANT_OUTPUT_MW
+
+            # Resistor Banks
+            - RES_DIVERT_SURPLUS_FROM_MW
+            - RES_EFFECTIVELY_DERIVED_ENERGY_MW
+            - RES_ABSORPTION_CAPACITY_MW
+            - RESISTOR_BANK_01_SWITCH
+            - RESISTOR_BANK_02_SWITCH
+            - RESISTOR_BANK_03_SWITCH
+            - RESISTOR_BANK_04_SWITCH
+            - RESISTOR_BANKS_MAIN_SWITCH
+            - RESISTOR_BANKS_JSON
+
+            # Emergency Generators
+            - EMERGENCY_GENERATOR_1_MODE
+            - EMERGENCY_GENERATOR_1_STATUS
+            - EMERGENCY_GENERATOR_1_PRESSURIZER
+            - EMERGENCY_GENERATOR_1_FUEL
+            - EMERGENCY_GENERATOR_1_MAINTENANCE_NEEDED
+            - EMERGENCY_GENERATOR_2_MODE
+            - EMERGENCY_GENERATOR_2_STATUS
+            - EMERGENCY_GENERATOR_2_PRESSURIZER
+            - EMERGENCY_GENERATOR_2_FUEL
+            - EMERGENCY_GENERATOR_2_MAINTENANCE_NEEDED
+            - EMERGENCY_GENERATOR_POWER_OUTPUT_KW
+
+            # Emergency Batteries
+            - EMERGENCY_BATTERIES_POWER_OUTPUT_KW
+            - EMERGENCY_BATTERIES_MODE
+
+            # Freight Pumps
+            - FREIGHT_PUMP_CONDENSER_ACTIVE
+            - FREIGHT_PUMP_CONDENSER_SWITCH
+            - FREIGHT_PUMP_INTERNAL_ACTIVE
+            - FREIGHT_PUMP_INTERNAL_SWITCH
+            - FREIGHT_PUMP_EXTERNAL_ACTIVE
+            - FREIGHT_PUMP_EXTERNAL_SWITCH
+            - FREIGHT_PUMP_FEEDWATER_ACTIVE
+            - FREIGHT_PUMP_FEEDWATER_SWITCH
+
+            # Valves
+            - VALVE_M01_OPEN
+            - VALVE_M02_OPEN
+            - VALVE_M03_OPEN
+            - VALVE_PANEL_JSON
+
+            # Reports & System Info
+            - INSTALLED_LOOPS_JSON
+            - INVENTORY_HTML
+            - MAINTENANCE_REPORT_HTML
+            - WEBSERVER_VIEW_VARIABLES
+            - WEBSERVER_LIST_VARIABLES
+            - WEBSERVER_LIST_VARIABLES_JSON
+            - WEBSERVER_BATCH_GET
+            - FUN_IS_ENABLED
+
+  /variables:
+    get:
+      summary: Get variable value
+      description: |
+        Get the current value of a specific reactor variable.
+        Returns plain text value for most variables, JSON for *_JSON variables,
+        and HTML for *_HTML variables.
+      operationId: getVariable
+      parameters:
+        - name: variable
+          in: query
+          required: true
+          description: The variable name to read
+          schema:
+            type: string
+          example: CORE_TEMP
+      responses:
+        "200":
+          description: Variable value returned successfully
+          content:
+            text/plain:
+              schema:
+                type: string
+              examples:
+                numeric:
+                  summary: Numeric value
+                  value: "18,7"
+                text:
+                  summary: Text value
+                  value: "NOREACTIVO"
+                version:
+                  summary: Version string
+                  value: "V 2.2.25.203"
+            application/json:
+              schema:
+                type: object
+              examples:
+                variablesList:
+                  summary: List of all variables (WEBSERVER_LIST_VARIABLES_JSON)
+                  value:
+                    GET: ["GAME_VERSION", "CORE_TEMP", "CORE_PRESSURE"]
+                    POST: ["CORE_OPERATION_MODE", "RODS_ALL_POS_ORDERED"]
+            text/html:
+              schema:
+                type: string
+              examples:
+                report:
+                  summary: HTML report (e.g., MAINTENANCE_REPORT_HTML)
+                  value: "<html><body><h1>Maintenance Report</h1></body></html>"
+        "404":
+          description: Variable not found
+        "405":
+          description: Method not allowed (returned for HEAD requests to root)
+
+    post:
+      summary: Set variable value
+      description: |
+        Set the value of a writable reactor control variable.
+        Use this to control pumps, valves, rods, and other reactor systems.
+
+        Common control variables include:
+        - Pump speeds (e.g., COOLANT_CORE_CIRCULATION_PUMP_0_ORDERED_SPEED)
+        - Valve positions (e.g., MSCV_0_OPENING_ORDERED)
+        - Rod positions (e.g., RODS_ALL_POS_ORDERED, ROD_BANK_POS_*_ORDERED)
+        - Emergency controls (e.g., CORE_SCRAM_BUTTON, CORE_EMERGENCY_STOP)
+        - Generator modes (e.g., EMERGENCY_GENERATOR_1_MODE)
+      operationId: setVariable
+      parameters:
+        - name: variable
+          in: query
+          required: true
+          description: The variable name to write
+          schema:
+            type: string
+            enum:
+              # Fuel Bay Controls
+              - CORE_BAY_1_HATCH
+              - CORE_BAY_1_FUEL_LOADING
+              - CORE_BAY_2_HATCH
+              - CORE_BAY_2_FUEL_LOADING
+              - CORE_BAY_3_HATCH
+              - CORE_BAY_3_FUEL_LOADING
+              - CORE_BAY_4_HATCH
+              - CORE_BAY_4_FUEL_LOADING
+              - CORE_BAY_5_HATCH
+              - CORE_BAY_5_FUEL_LOADING
+              - CORE_BAY_6_HATCH
+              - CORE_BAY_6_FUEL_LOADING
+              - CORE_BAY_7_HATCH
+              - CORE_BAY_7_FUEL_LOADING
+              - CORE_BAY_8_HATCH
+              - CORE_BAY_8_FUEL_LOADING
+              - CORE_BAY_9_HATCH
+              - CORE_BAY_9_FUEL_LOADING
+
+              # Core Controls
+              - CORE_OPERATION_MODE
+              - CORE_SCRAM_BUTTON
+              - CORE_EMERGENCY_STOP
+              - CORE_END_EMERGENCY_STOP
+              - CORE_POOL_PUMP
+
+              # Rod Controls
+              - RODS_ALL_POS_ORDERED
+              - ROD_BANK_POS_0_ORDERED
+              - ROD_BANK_POS_1_ORDERED
+              - ROD_BANK_POS_2_ORDERED
+              - ROD_BANK_POS_3_ORDERED
+              - ROD_BANK_POS_4_ORDERED
+              - ROD_BANK_POS_5_ORDERED
+              - ROD_BANK_POS_6_ORDERED
+              - ROD_BANK_POS_7_ORDERED
+              - ROD_BANK_POS_8_ORDERED
+
+              # Primary Coolant Pump Controls
+              - COOLANT_CORE_CIRCULATION_PUMP_0_ORDERED_SPEED
+              - COOLANT_CORE_CIRCULATION_PUMP_1_ORDERED_SPEED
+              - COOLANT_CORE_CIRCULATION_PUMP_2_ORDERED_SPEED
+
+              # Secondary Coolant Pump Controls
+              - COOLANT_SEC_CIRCULATION_PUMP_0_ORDERED_SPEED
+              - COOLANT_SEC_CIRCULATION_PUMP_1_ORDERED_SPEED
+              - COOLANT_SEC_CIRCULATION_PUMP_2_ORDERED_SPEED
+
+              # Chemical System Controls
+              - CHEM_BORON_DOSAGE_ORDERED_RATE
+              - CHEM_BORON_FILTER_ORDERED_SPEED
+
+              # Steam Generator Controls
+              - STEAM_GEN_0_VENT_SWITCH
+              - STEAM_GEN_1_VENT_SWITCH
+              - STEAM_GEN_2_VENT_SWITCH
+
+              # Turbine Controls
+              - STEAM_TURBINE_0_BYPASS_ORDERED
+              - STEAM_TURBINE_1_BYPASS_ORDERED
+              - STEAM_TURBINE_2_BYPASS_ORDERED
+              - STEAM_TURBINE_TRIP
+
+              # Main Steam Control Valves
+              - MSCV_0_OPENING_ORDERED
+              - MSCV_1_OPENING_ORDERED
+              - MSCV_2_OPENING_ORDERED
+
+              # Condenser Controls
+              - CONDENSER_VACUUM_PUMP_START_STOP
+              - CONDENSER_VACUUM_PUMP_MODE
+              - CONDENSER_CIRCULATION_PUMP_ORDERED_SPEED
+              - CONDENSER_CIRCULATION_PUMP_SWITCH
+
+              # Steam Ejector Controls
+              - STEAM_EJECTOR_STARTUP_MOTIVE_VALVE
+              - STEAM_EJECTOR_OPERATIONAL_MOTIVE_VALVE
+              - STEAM_EJECTOR_CONDENSER_RETURN_VALVE
+
+              # Valve Controls
+              - VALVE_CLOSE
+              - VALVE_OFF
+              - VALVE_OPEN
+
+              # Freight Pump Controls
+              - FREIGHT_PUMP_CONDENSER_SWITCH
+              - FREIGHT_PUMP_INTERNAL_SWITCH
+              - FREIGHT_PUMP_EXTERNAL_SWITCH
+              - FREIGHT_PUMP_FEEDWATER_SWITCH
+
+              # Resistor Bank Controls
+              - RESISTOR_BANK_01_SWITCH
+              - RESISTOR_BANK_02_SWITCH
+              - RESISTOR_BANK_03_SWITCH
+              - RESISTOR_BANK_04_SWITCH
+              - RESISTOR_BANKS_MAIN_SWITCH
+
+              # Emergency Generator Controls
+              - EMERGENCY_GENERATOR_1_MODE
+              - EMERGENCY_GENERATOR_1_START_STOP
+              - EMERGENCY_GENERATOR_2_MODE
+              - EMERGENCY_GENERATOR_2_START_STOP
+
+              # Emergency Battery Controls
+              - EMERGENCY_BATTERIES_MODE
+
+              # System Controls
+              - RESET_AO
+
+              # Fun/Debug Controls
+              - FUN_REQUEST_ENABLE
+              - FUN_DECREASE_INTEGRITY
+              - FUN_WEATHER_CONTROL
+              - FUN_TRIGGER_AUDIT
+              - FUN_TOGGLE_RANDOM_SWITCH
+              - FUN_AO_SABOTAGE_ONCE
+              - FUN_AO_SABOTAGE_TIME
+              - FUN_FIRE_DRILL
+              - FUN_BANK_ROBBERY
+              - FUN_PUMP_JAM
+              - FUN_OIL_SPILL
+              - FUN_BREAKER_TRIP
+              - FUN_XENON_SPILL
+              - FUN_IODINE_SPILL
+              - FUN_SHOW_MESSAGE
+          example: CORE_OPERATION_MODE
+
+        - name: value
+          in: query
+          required: true
+          description: The value to set for the variable
+          schema:
+            type: string
+          example: "MANUAL"
+
+      responses:
+        "200":
+          description: Variable set successfully
+          content:
+            text/plain:
+              schema:
+                type: string
+        "400":
+          description: Invalid variable or value
+        "404":
+          description: Variable not found or not writable
+
+components:
+  schemas:
+    VariablesList:
+      type: object
+      properties:
+        GET:
+          type: array
+          items:
+            type: string
+          description: List of readable variables
+        POST:
+          type: array
+          items:
+            type: string
+          description: List of writable variables
+      example:
+        GET: ["GAME_VERSION", "CORE_TEMP", "CORE_PRESSURE"]
+        POST: ["CORE_OPERATION_MODE", "RODS_ALL_POS_ORDERED"]
+
+tags:
+  - name: System
+    description: System and game information
+  - name: Core
+    description: Nuclear reactor core operations
+  - name: Coolant
+    description: Primary and secondary coolant systems
+  - name: Steam
+    description: Steam generation and turbine systems
+  - name: Power
+    description: Power generation and distribution
+  - name: Emergency
+    description: Emergency systems and safety controls
+  - name: Chemistry
+    description: Chemical systems and radiation monitoring
