@@ -1,0 +1,38 @@
+{
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "mkhl.direnv",
+        "oven.bun-vscode",
+        "streetsidesoftware.code-spell-checker",
+        "WallabyJs.console-ninja",
+        "usernamehw.errorlens",
+        "dbaeumer.vscode-eslint",
+        "DavidAnson.vscode-markdownlint",
+        "jnoortheen.nix-ide",
+        "esbenp.prettier-vscode",
+        "YoavBls.pretty-ts-errors",
+        "stateful.runme",
+        "bradlc.vscode-tailwindcss",
+        "redhat.vscode-yaml",
+        "DotJoshJohnson.xml",
+        "anthropic.claude-code"
+      ]
+    }
+  },
+  "image": "ghcr.io/cachix/devenv/devcontainer:latest",
+  "overrideCommand": false,
+  "updateContentCommand": "devenv test",
+  "mounts": [
+    {
+      "type": "volume",
+      "source": "${localWorkspaceFolderBasename}-nix",
+      "target": "/nix"
+    },
+    {
+      "type": "volume",
+      "source": "${localWorkspaceFolderBasename}-home",
+      "target": "/home/vscode"
+    }
+  ]
+}
