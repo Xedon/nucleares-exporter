@@ -3,7 +3,7 @@
 {
   languages = {
     nix.enable = true;
-    javascript.bun.enable = true;
+    javascript= {enable=true; bun.enable = true;};
   };
 
   packages = with pkgs; [ git opencode claude-code curl ];

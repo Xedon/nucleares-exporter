@@ -16,7 +16,8 @@
         "bradlc.vscode-tailwindcss",
         "redhat.vscode-yaml",
         "DotJoshJohnson.xml",
-        "anthropic.claude-code"
+        "anthropic.claude-code",
+        "42Crunch.vscode-openapi"
       ]
     }
   },
