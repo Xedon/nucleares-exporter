@@ -10,3 +10,24 @@ devenv.local.yaml
 .pre-commit-config.yaml
 
 .worktrees
+
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.local
+
+# Build output
+dist/
+*.log
+
+# Bun
+bun.lockb
+
+# Compiled binary
+nucleares-exporter
+
+# IDE
+.vscode/
+.idea/

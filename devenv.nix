@@ -3,8 +3,35 @@
 {
   languages = {
     nix.enable = true;
-    javascript= {enable=true; bun.enable = true;};
+    javascript = {
+      enable = true;
+      bun.enable = true;
+    };
   };
 
-  packages = with pkgs; [ git opencode claude-code curl ];
+  packages = with pkgs; [
+    git
+    opencode
+    claude-code
+    curl
+  ];
+
+  scripts = {
+    dev.exec = "bun run --watch app/main.ts";
+    test.exec = "bun test";
+    test-watch.exec = "bun test --watch";
+    lint.exec = "eslint .";
+    format.exec = "prettier --write .";
+    format-check.exec = "prettier --check .";
+    build.exec = "bun build app/main.ts --compile --outfile nucleares-exporter";
+  };
+
+  pre-commit.hooks = {
+    prettier.enable = true;
+    eslint.enable = true;
+  };
+
+  processes = {
+    exporter.exec = "bun run app/main.ts";
+  };
 }
