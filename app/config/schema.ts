@@ -1,7 +1,14 @@
 import { z } from 'zod'
 
 export const ConfigSchema = z.object({
-  simulatorApiUrl: z.string().url(),
+  simulatorApiUrl: z.string().refine((val) => {
+    try {
+      new URL(val)
+      return true
+    } catch {
+      return false
+    }
+  }, { message: 'Invalid URL' }),
   exporterPort: z.number().int().min(1).max(65535),
   simulatorTimeout: z.number().int().min(1).default(5000),
   scrapeTimeout: z.number().int().min(1).default(10000),
