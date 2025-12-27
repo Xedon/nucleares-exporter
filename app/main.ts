@@ -1,19 +1,22 @@
 import { loadConfig } from '@/config/loader'
-import { logger } from '@/logging/logger'
+import { createLogger } from '@/logging/logger'
 import { createServer } from '@/server/server'
 
 // Load configuration from environment
 const configResult = loadConfig(process.env)
 
 if (!configResult.ok) {
-  logger.error({ error: configResult.error.message }, 'Failed to load configuration')
+  console.error('Failed to load configuration:', configResult.error.message)
   process.exit(1)
 }
 
 const config = configResult.value
 
-// Initialize logger with configured level
-logger.level = config.logLevel
+// Initialize logger with configured level and format
+const logger = createLogger({
+  level: config.logLevel,
+  format: config.logFormat,
+})
 
 logger.info(
   {
@@ -24,12 +27,9 @@ logger.info(
 )
 
 // Create and start server
-const server = createServer(config)
+const server = createServer(config, logger)
 
-logger.info(
-  { port: server.port, hostname: server.hostname },
-  'Server listening'
-)
+logger.info({ port: server.port, hostname: server.hostname }, 'Server listening')
 
 // Graceful shutdown
 process.on('SIGINT', () => {

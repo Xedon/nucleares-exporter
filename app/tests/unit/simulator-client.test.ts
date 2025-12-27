@@ -30,9 +30,9 @@ describe('fetchBatchData', () => {
     expect(result.ok).toBe(false)
   })
 
-  test('returns error on non-200 status', async () => {
+  test('returns error on HTTP error with invalid JSON', async () => {
     const mockFetch = mock(() =>
-      Promise.resolve(new Response('', { status: 503 }))
+      Promise.resolve(new Response('Service Unavailable', { status: 503 }))
     )
     global.fetch = mockFetch as any
 

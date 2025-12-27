@@ -43,14 +43,18 @@ export async function fetchBatchData(
 
     clearTimeout(timeoutId)
 
-    if (!response.ok) {
+    // The simulator API returns HTTP 500 even with valid data
+    // Try to parse JSON regardless of HTTP status code
+    let data
+    try {
+      data = await response.json()
+    } catch {
       return {
         ok: false,
         error: new NetworkError(`HTTP ${response.status}: ${response.statusText}`),
       }
     }
 
-    const data = await response.json()
     const validated = BatchResponseSchema.safeParse(data)
 
     if (!validated.success) {

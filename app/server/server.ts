@@ -1,8 +1,8 @@
 import type { Config } from '@/config/schema'
 import { handleMetrics, handleHealth, handleReady } from '@/server/handlers'
-import { logger } from '@/logging/logger'
+import { createLogger, type Logger } from '@/logging/logger'
 
-export function createServer(config: Config) {
+export function createServer(config: Config, logger: Logger) {
   return Bun.serve({
     port: config.exporterPort,
     async fetch(request) {
