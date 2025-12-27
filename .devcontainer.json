@@ -17,7 +17,8 @@
         "redhat.vscode-yaml",
         "DotJoshJohnson.xml",
         "anthropic.claude-code",
-        "42Crunch.vscode-openapi"
+        "42Crunch.vscode-openapi",
+        "Upstash.context7-mcp"
       ]
     }
   },
