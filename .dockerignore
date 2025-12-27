@@ -1,0 +1,42 @@
+# Git
+.git
+.gitignore
+
+# Dependencies
+node_modules
+
+# Build output
+nucleares-exporter
+*.o
+*.a
+
+# Environment
+.env
+.env.local
+
+# Documentation
+docs/
+README.md
+CLAUDE.md
+
+# Tests
+app/tests/
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Nix
+.devenv
+.direnv
+devenv.nix
+devenv.yaml
+.envrc
+
+# Worktrees
+.worktrees/
+
+# Logs
+*.log

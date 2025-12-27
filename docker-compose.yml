@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  nucleares-exporter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nucleares-exporter:latest
+    container_name: nucleares-exporter
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    environment:
+      # Simulator API (adjust to your setup)
+      SIMULATOR_API_URL: http://host.docker.internal:8080
+
+      # Exporter configuration
+      EXPORTER_PORT: 9090
+      SIMULATOR_TIMEOUT: 5000
+      SCRAPE_TIMEOUT: 10000
+      FAIL_ON_ERROR: "true"
+
+      # Logging
+      LOG_LEVEL: info
+      LOG_FORMAT: json
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9090/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+    # Network mode for Linux: use host to access simulator on localhost
+    # network_mode: host
+
+    # For macOS/Windows: use extra_hosts to access host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

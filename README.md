@@ -65,6 +65,52 @@ bun run build
 ./nucleares-exporter
 ```
 
+### Docker
+
+#### Using Docker Compose (Recommended)
+
+```bash
+# Build and run
+docker-compose up -d
+
+# View logs
+docker-compose logs -f nucleares-exporter
+
+# Stop
+docker-compose down
+```
+
+#### Using Dockerfile
+
+```bash
+# Build image
+docker build -t nucleares-exporter:latest .
+
+# Run container
+docker run -d \
+  --name nucleares-exporter \
+  -p 9090:9090 \
+  -e SIMULATOR_API_URL=http://host.docker.internal:8080 \
+  nucleares-exporter:latest
+
+# On Linux, use host networking instead
+docker run -d \
+  --name nucleares-exporter \
+  --network host \
+  -e SIMULATOR_API_URL=http://localhost:8080 \
+  nucleares-exporter:latest
+```
+
+#### Using Nix (via devenv)
+
+```bash
+# Build container with Nix
+devenv container build nucleares-exporter
+
+# Load into Docker
+docker load < result
+```
+
 ## API Endpoints
 
 ### `GET /metrics`

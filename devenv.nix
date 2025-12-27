@@ -34,4 +34,18 @@
   processes = {
     exporter.exec = "bun run app/main.ts";
   };
+
+  containers.nucleares-exporter = {
+    name = "nucleares-exporter";
+    startupCommand = config.processes.exporter.exec;
+    copyToRoot = pkgs.buildEnv {
+      name = "nucleares-exporter-root";
+      paths = with pkgs; [
+        coreutils
+        bash
+        config.languages.javascript.package
+      ];
+      pathsToLink = [ "/bin" ];
+    };
+  };
 }
