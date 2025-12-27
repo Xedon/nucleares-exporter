@@ -2,9 +2,7 @@ version: '3.8'
 
 services:
   nucleares-exporter:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    # Build with: devenv container build nucleares-exporter && docker load < result
     image: nucleares-exporter:latest
     container_name: nucleares-exporter
     restart: unless-stopped

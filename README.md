@@ -65,12 +65,22 @@ bun run build
 ./nucleares-exporter
 ```
 
-### Docker
+### Docker (via Nix)
+
+#### Build Container Image
+
+```bash
+# Build container with Nix/devenv
+devenv container build nucleares-exporter
+
+# Load into Docker
+docker load < result
+```
 
 #### Using Docker Compose (Recommended)
 
 ```bash
-# Build and run
+# After building and loading the image, run with docker-compose
 docker-compose up -d
 
 # View logs
@@ -80,13 +90,10 @@ docker-compose logs -f nucleares-exporter
 docker-compose down
 ```
 
-#### Using Dockerfile
+#### Direct Docker Run
 
 ```bash
-# Build image
-docker build -t nucleares-exporter:latest .
-
-# Run container
+# Run container directly
 docker run -d \
   --name nucleares-exporter \
   -p 9090:9090 \
@@ -99,16 +106,6 @@ docker run -d \
   --network host \
   -e SIMULATOR_API_URL=http://localhost:8080 \
   nucleares-exporter:latest
-```
-
-#### Using Nix (via devenv)
-
-```bash
-# Build container with Nix
-devenv container build nucleares-exporter
-
-# Load into Docker
-docker load < result
 ```
 
 ## API Endpoints
@@ -218,7 +215,7 @@ bun run lint
 
 ### Project Structure
 
-```
+```txt
 app/
 ├── config/              # Configuration loading and validation
 ├── logging/             # Structured logging setup
