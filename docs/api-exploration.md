@@ -61,6 +61,7 @@ The API returns a JSON object with the following structure:
 ## Schema Implications
 
 For Zod schema, we need to:
+
 1. Parse the outer `values` object
 2. Handle all three data types (string, number, boolean)
 3. Convert all values to strings initially, then parse to appropriate types during metric conversion

@@ -11,11 +11,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This project uses **devenv.sh** with Nix for reproducible development environments.
 
 ### Setup
+
 - The environment is managed via `devenv.nix` and `devenv.yaml`
 - Development container support is enabled via `.devcontainer.json`
 - direnv is configured for automatic environment loading (`.envrc`)
 
 ### Languages & Tools
+
 - **Primary languages**: TypeScript (with Bun runtime)
 - **Nix**: Enabled for package management AND building
 - **Code quality tools**: Prettier (formatting), ESLint (linting)
@@ -58,6 +60,7 @@ git worktree remove .worktrees/<branch-name>
 ## Development Preferences
 
 ### Languages & Architecture
+
 - **TypeScript**: Use for main application logic, API interfaces, and configuration
 - **Architecture style**: Modular/functional - favor pure functions, simple modules, minimal classes
 - **Async patterns**: Use async/await exclusively, avoid callbacks and promise chains
@@ -65,38 +68,44 @@ git worktree remove .worktrees/<branch-name>
 ### Code Quality Standards
 
 #### Error Handling
+
 - **Preferred style**: Result types (Result<T, E> or Either pattern)
 - Avoid throwing exceptions for expected errors
 - Use try/catch only for truly exceptional/unexpected conditions
 - Example pattern:
   ```typescript
-  type Result<T, E> = { ok: true; value: T } | { ok: false; error: E }
+  type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
   ```
 
 #### Testing Approach
+
 - **Follow TDD**: Write tests BEFORE implementation
 - Focus on unit tests with good coverage
 - Test critical paths and complex logic thoroughly
 - Use integration tests for component interactions
 
 #### Dependencies
+
 - **Pragmatic approach**: Write custom code for simple tasks, use libraries for complex ones
 - Prefer well-maintained, popular libraries when needed
 - Avoid dependencies for trivial functionality
 - Always validate external data with schema libraries (Zod, Yup)
 
 #### Validation & Data Handling
+
 - Use schema libraries (Zod recommended) for runtime validation
 - Validate at system boundaries (API inputs, external data sources)
 - TypeScript types alone are not sufficient - add runtime checks
 
 #### Logging
+
 - Use structured logging (JSON format) with consistent fields
 - Libraries: pino (TypeScript)
 - Log levels: error, warn, info, debug
 - Include context: timestamp, request ID, user ID, operation
 
 #### Configuration
+
 - Use environment variables for all configuration
 - Load via `.env` files in development
 - Document all required environment variables
@@ -105,18 +114,21 @@ git worktree remove .worktrees/<branch-name>
 ### What to AVOID
 
 #### Anti-patterns
+
 - **Over-abstraction**: No premature abstractions, unnecessary interfaces, or excessive wrappers
 - **Magic/implicit behavior**: Avoid hidden side effects, implicit type coercion, decorators with hidden logic
 - **Deep nesting**: Keep code flat, use early returns, avoid callback hell
 - **Mutable state**: Prefer immutability and pure functions where practical
 
 #### Code Style
+
 - No classes unless truly needed - prefer functions and modules
 - No inheritance hierarchies - use composition
 - No singleton patterns - pass dependencies explicitly
 - No global mutable state - use dependency injection
 
 #### Code Formatting & Linting
+
 - **All files must be formatted with Prettier** before committing
 - **All code must pass ESLint checks** before committing
 - **Git commit hooks enforce**: Prettier formatting, ESLint checks, and tests
@@ -135,7 +147,9 @@ git worktree remove .worktrees/<branch-name>
    * @param reactorId - Unique identifier for the reactor
    * @returns Result containing metrics or error
    */
-  export async function fetchReactorMetrics(reactorId: string): Promise<Result<Metrics, Error>>
+  export async function fetchReactorMetrics(
+    reactorId: string,
+  ): Promise<Result<Metrics, Error>>;
   ```
 
 ## Project Structure
@@ -187,6 +201,7 @@ nucleares-exporter/
 ## Code Review Checklist
 
 When reviewing code (yours or Claude's), verify:
+
 - [ ] Tests written before implementation (TDD)
 - [ ] All tests pass via `devenv test`
 - [ ] Code formatted with Prettier (enforced by git hooks)

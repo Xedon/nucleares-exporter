@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from "zod";
 
 export const ConfigSchema = z.object({
   simulatorApiUrl: z.url(),
@@ -6,8 +6,8 @@ export const ConfigSchema = z.object({
   simulatorTimeout: z.number().int().min(1).default(5000),
   scrapeTimeout: z.number().int().min(1).default(10000),
   failOnError: z.boolean().default(true),
-  logLevel: z.enum(['error', 'warn', 'info', 'debug']).default('info'),
-  logFormat: z.enum(['json', 'pretty']).default('json'),
-})
+  logLevel: z.enum(["error", "warn", "info", "debug"]).default("info"),
+  logFormat: z.enum(["json", "pretty"]).default("json"),
+});
 
-export type Config = z.infer<typeof ConfigSchema>
+export type Config = z.infer<typeof ConfigSchema>;

@@ -88,7 +88,7 @@ nucleares_coolant{variable="COOLANT_CORE_CIRCULATION_PUMP_0_SPEED",type="circula
 Health check endpoint - returns 200 if simulator is reachable:
 
 ```json
-{"status": "ok"}
+{ "status": "ok" }
 ```
 
 Returns 503 if simulator is unreachable.
@@ -98,37 +98,37 @@ Returns 503 if simulator is unreachable.
 Readiness probe - always returns 200:
 
 ```json
-{"status": "ready"}
+{ "status": "ready" }
 ```
 
 ## Metric Organization
 
 Variables are grouped into logical subsystems:
 
-| Metric Group | Variables | Description |
-|-------------|-----------|-------------|
-| `nucleares_game` | `GAME_*`, `TIME*` | Game state and time |
-| `nucleares_core` | `CORE_*` | Reactor core metrics |
-| `nucleares_fuel` | `CORE_FUEL_*` | Fuel bay metrics with `bay` label |
-| `nucleares_coolant` | `COOLANT_*`, `*_PUMP_*` | Coolant system with `loop` label |
-| `nucleares_rod` | `ROD_*` | Control rod metrics |
-| `nucleares_steam` | `STEAM_*` | Steam system |
-| `nucleares_turbine` | `TURBINE_*` | Turbine metrics |
-| `nucleares_valve` | `*_VALVE_*` | Valve positions |
-| `nucleares_radiation` | `*_RADIATION_*`, `*_IODINE_*`, `*_XENON_*` | Radiation levels |
-| `nucleares_chemistry` | `CHEM_*`, `*_BORON_*` | Chemistry and boron control |
-| `nucleares_emergency` | `EMERGENCY_*` | Emergency systems |
-| `nucleares_system` | (other) | Uncategorized system variables |
+| Metric Group          | Variables                                  | Description                       |
+| --------------------- | ------------------------------------------ | --------------------------------- |
+| `nucleares_game`      | `GAME_*`, `TIME*`                          | Game state and time               |
+| `nucleares_core`      | `CORE_*`                                   | Reactor core metrics              |
+| `nucleares_fuel`      | `CORE_FUEL_*`                              | Fuel bay metrics with `bay` label |
+| `nucleares_coolant`   | `COOLANT_*`, `*_PUMP_*`                    | Coolant system with `loop` label  |
+| `nucleares_rod`       | `ROD_*`                                    | Control rod metrics               |
+| `nucleares_steam`     | `STEAM_*`                                  | Steam system                      |
+| `nucleares_turbine`   | `TURBINE_*`                                | Turbine metrics                   |
+| `nucleares_valve`     | `*_VALVE_*`                                | Valve positions                   |
+| `nucleares_radiation` | `*_RADIATION_*`, `*_IODINE_*`, `*_XENON_*` | Radiation levels                  |
+| `nucleares_chemistry` | `CHEM_*`, `*_BORON_*`                      | Chemistry and boron control       |
+| `nucleares_emergency` | `EMERGENCY_*`                              | Emergency systems                 |
+| `nucleares_system`    | (other)                                    | Uncategorized system variables    |
 
 ## Label Extraction
 
 Structured labels are extracted from variable names:
 
-| Pattern | Labels | Example |
-|---------|--------|---------|
-| `CORE_FUEL_<N>_<METRIC>` | `bay`, `metric` | `bay="3"`, `metric="temperature"` |
-| `*_PUMP_<N>_<METRIC>` | `type`, `loop`, `metric` | `type="circulation"`, `loop="0"`, `metric="speed"` |
-| `ROD_BANK_POS_<N>_<METRIC>` | `bank`, `metric` | `bank="0"`, `metric="position_actual"` |
+| Pattern                     | Labels                   | Example                                            |
+| --------------------------- | ------------------------ | -------------------------------------------------- |
+| `CORE_FUEL_<N>_<METRIC>`    | `bay`, `metric`          | `bay="3"`, `metric="temperature"`                  |
+| `*_PUMP_<N>_<METRIC>`       | `type`, `loop`, `metric` | `type="circulation"`, `loop="0"`, `metric="speed"` |
+| `ROD_BANK_POS_<N>_<METRIC>` | `bank`, `metric`         | `bank="0"`, `metric="position_actual"`             |
 
 All metrics include a `variable` label with the original variable name.
 
@@ -191,9 +191,9 @@ Add to your `prometheus.yml`:
 
 ```yaml
 scrape_configs:
-  - job_name: 'nucleares'
+  - job_name: "nucleares"
     static_configs:
-      - targets: ['localhost:9090']
+      - targets: ["localhost:9090"]
     scrape_interval: 10s
     scrape_timeout: 5s
 ```
@@ -231,6 +231,7 @@ This is normal! The Nucleares API returns HTTP 500 even with valid data. The exp
 ### High memory usage
 
 The exporter processes ~436 variables per scrape. For production, consider:
+
 - Increasing `SIMULATOR_TIMEOUT` if network is slow
 - Using compiled binary instead of `bun run`
 

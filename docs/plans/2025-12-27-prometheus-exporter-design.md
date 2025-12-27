@@ -21,6 +21,7 @@ A Prometheus exporter for the Nuclear Reactor Simulator that exports all ~436 re
 ### Approach: Simple Synchronous Exporter
 
 **Core Flow**:
+
 1. Prometheus scrapes `http://exporter:9090/metrics`
 2. Exporter makes GET request to simulator: `http://172.17.0.1:8080/?variable=WEBSERVER_BATCH_GET`
 3. Parser converts simulator response to Prometheus metrics format
@@ -29,6 +30,7 @@ A Prometheus exporter for the Nuclear Reactor Simulator that exports all ~436 re
 **Fallback Option**: Background polling with caching (Approach 2) if simulator API proves slow, but start with synchronous approach.
 
 **Key Components**:
+
 - **HTTP Server**: Handles `/metrics`, `/health`, `/ready` endpoints (Bun's native HTTP server)
 - **Simulator Client**: Fetches data from reactor API with timeout handling
 - **Parser**: Converts raw simulator data to Prometheus format
@@ -36,6 +38,7 @@ A Prometheus exporter for the Nuclear Reactor Simulator that exports all ~436 re
 - **Type Inference**: Determines gauge vs counter from variable names
 
 **Technology Stack**:
+
 - Runtime: Bun
 - HTTP: Bun's native `Bun.serve()`
 - Validation: Zod (manually written schemas)
@@ -45,12 +48,14 @@ A Prometheus exporter for the Nuclear Reactor Simulator that exports all ~436 re
 ## API Client & Validation
 
 **Manual Zod Schemas**:
+
 - Hand-write Zod schemas based on `nucleares-api.yaml` specification
 - First test `WEBSERVER_BATCH_GET` with curl to understand response format
 - Infer TypeScript types from Zod: `type SimulatorData = z.infer<typeof SimulatorDataSchema>`
 - No code generation tools - full control over schema structure
 
 **Schema Location**:
+
 ```
 app/
   simulator/
@@ -59,12 +64,14 @@ app/
 ```
 
 **Validation Strategy**:
+
 - Simulator might return unexpected data types or null values
 - Variable values could be strings, numbers, booleans, or JSON objects
 - Validation catches issues before they corrupt metrics
 - Provides clear error messages for debugging
 
 **Error Handling**:
+
 - Zod validation failures → log error, fail scrape (HTTP 503)
 - Network errors → log error, fail scrape (HTTP 503)
 - Timeout errors → log error, fail scrape (HTTP 503)
@@ -76,6 +83,7 @@ app/
 Organize the ~436 variables into logical metric groups with labels instead of creating 436 separate metrics.
 
 **Metric Groups** (based on OpenAPI spec analysis):
+
 - `nucleares_game` - Game/system info (version, difficulty, time)
 - `nucleares_core` - Core reactor metrics (temp, pressure, integrity)
 - `nucleares_fuel` - Fuel bay metrics with `bay` label (1-9)
@@ -91,11 +99,13 @@ Organize the ~436 variables into logical metric groups with labels instead of cr
 
 **Label Extraction Pattern**:
 Parse variable names to extract labels:
+
 - `CORE_FUEL_3_TEMPERATURE` → `nucleares_fuel{bay="3", metric="temperature"}`
 - `COOLANT_CORE_CIRCULATION_PUMP_0_SPEED` → `nucleares_pump{type="circulation", loop="0", metric="speed"}`
 - `ROD_BANK_POS_A_ACTUAL` → `nucleares_rod{bank="A", metric="position_actual"}`
 
 **Special Handling**:
+
 - JSON variables (`*_JSON`) → parse and expose nested values with additional labels
 - HTML variables (`*_HTML`) → skip (not suitable for metrics)
 - Boolean variables → convert to 0/1
@@ -106,12 +116,14 @@ Parse variable names to extract labels:
 Parse variable names to determine Prometheus metric type (Gauge vs Counter).
 
 **Counter Patterns** (monotonically increasing values):
+
 - `*_COUNTER` - Explicit counters
 - `*_CUMULATIVE` - Cumulative values (e.g., `CORE_IODINE_CUMULATIVE`)
 - `*_TOTAL` - Total accumulated values
 - `TIME`, `TIME_STAMP` - Time-based counters
 
 **Gauge Patterns** (values that go up and down):
+
 - `*_TEMPERATURE`, `*_TEMP` - Temperature readings
 - `*_PRESSURE` - Pressure readings
 - `*_SPEED` - Pump/motor speeds
@@ -126,25 +138,29 @@ Parse variable names to determine Prometheus metric type (Gauge vs Counter).
 **Default**: If no pattern matches, treat as Gauge (safer default for reactor monitoring)
 
 **Implementation**:
+
 ```typescript
-function inferMetricType(variableName: string): 'counter' | 'gauge' {
-  const name = variableName.toUpperCase()
+function inferMetricType(variableName: string): "counter" | "gauge" {
+  const name = variableName.toUpperCase();
 
   // Counter patterns
-  if (name.includes('COUNTER') ||
-      name.includes('CUMULATIVE') ||
-      name.includes('TOTAL') ||
-      name === 'TIME' ||
-      name === 'TIME_STAMP') {
-    return 'counter'
+  if (
+    name.includes("COUNTER") ||
+    name.includes("CUMULATIVE") ||
+    name.includes("TOTAL") ||
+    name === "TIME" ||
+    name === "TIME_STAMP"
+  ) {
+    return "counter";
   }
 
   // Everything else is gauge
-  return 'gauge'
+  return "gauge";
 }
 ```
 
 **State/Enum Handling**:
+
 - String states like `"MANUAL"`, `"AUTO"` → map to numeric values (0, 1, 2...)
 - Document mappings in metric help text
 - Example: `CORE_OPERATION_MODE` → 0=OFF, 1=MANUAL, 2=AUTO
@@ -155,6 +171,7 @@ function inferMetricType(variableName: string): 'counter' | 'gauge' {
 Load from `.env` file in development, environment in production.
 
 **Required Variables**:
+
 ```bash
 # Simulator API
 SIMULATOR_API_URL=http://172.17.0.1:8080
@@ -164,6 +181,7 @@ EXPORTER_PORT=9090
 ```
 
 **Optional Variables**:
+
 ```bash
 # Timeouts (milliseconds)
 SIMULATOR_TIMEOUT=5000          # API request timeout (default: 5s)
@@ -178,6 +196,7 @@ LOG_FORMAT=json                 # json or pretty (default: json)
 ```
 
 **Configuration Schema** (validated with Zod):
+
 ```typescript
 const ConfigSchema = z.object({
   simulatorApiUrl: z.string().url(),
@@ -185,20 +204,22 @@ const ConfigSchema = z.object({
   simulatorTimeout: z.number().int().positive().default(5000),
   scrapeTimeout: z.number().int().positive().default(10000),
   failOnError: z.boolean().default(true),
-  logLevel: z.enum(['error', 'warn', 'info', 'debug']).default('info'),
-  logFormat: z.enum(['json', 'pretty']).default('json'),
-})
+  logLevel: z.enum(["error", "warn", "info", "debug"]).default("info"),
+  logFormat: z.enum(["json", "pretty"]).default("json"),
+});
 
-type Config = z.infer<typeof ConfigSchema>
+type Config = z.infer<typeof ConfigSchema>;
 ```
 
 **Validation on Startup**:
+
 - Load environment variables
 - Validate against schema
 - Fail fast with clear error messages if invalid
 - Log final configuration (excluding secrets if any added later)
 
 **Configuration Module**:
+
 ```
 app/
   config/
@@ -212,62 +233,74 @@ app/
 Use Result types for expected errors, throw only for unexpected/fatal errors.
 
 **Result Type Pattern**:
+
 ```typescript
-type Result<T, E = Error> =
-  | { ok: true; value: T }
-  | { ok: false; error: E }
+type Result<T, E = Error> = { ok: true; value: T } | { ok: false; error: E };
 
 // Usage in simulator client
 async function fetchBatchData(): Promise<Result<SimulatorData, FetchError>> {
   try {
-    const response = await fetch(url, { timeout })
+    const response = await fetch(url, { timeout });
     if (!response.ok) {
-      return { ok: false, error: new FetchError('HTTP error', response.status) }
+      return {
+        ok: false,
+        error: new FetchError("HTTP error", response.status),
+      };
     }
-    const data = await response.json()
-    const validated = schema.safeParse(data)
+    const data = await response.json();
+    const validated = schema.safeParse(data);
     if (!validated.success) {
-      return { ok: false, error: new ValidationError(validated.error) }
+      return { ok: false, error: new ValidationError(validated.error) };
     }
-    return { ok: true, value: validated.data }
+    return { ok: true, value: validated.data };
   } catch (err) {
-    return { ok: false, error: new NetworkError(err) }
+    return { ok: false, error: new NetworkError(err) };
   }
 }
 ```
 
 **Error Types**:
+
 - `NetworkError` - Connection failures, timeouts
 - `ValidationError` - Zod schema validation failures
 - `ParseError` - Failed to parse variable values
 - `TimeoutError` - Request exceeded timeout
 
 **Structured Logging** (using pino):
+
 ```typescript
 // Success
-logger.info({
-  scrape_duration_ms: 234,
-  variables_fetched: 436,
-  metrics_exported: 89
-}, 'scrape completed')
+logger.info(
+  {
+    scrape_duration_ms: 234,
+    variables_fetched: 436,
+    metrics_exported: 89,
+  },
+  "scrape completed",
+);
 
 // Error
-logger.error({
-  error_type: 'NetworkError',
-  simulator_url: config.simulatorApiUrl,
-  timeout_ms: config.simulatorTimeout,
-  err: error
-}, 'failed to fetch from simulator')
+logger.error(
+  {
+    error_type: "NetworkError",
+    simulator_url: config.simulatorApiUrl,
+    timeout_ms: config.simulatorTimeout,
+    err: error,
+  },
+  "failed to fetch from simulator",
+);
 ```
 
 **Exporter Self-Metrics**:
 Expose metrics about the exporter itself:
+
 - `nucleares_exporter_scrapes_total{status="success|failure"}` - Counter of scrapes
 - `nucleares_exporter_scrape_duration_seconds` - Histogram of scrape durations
 - `nucleares_exporter_last_scrape_timestamp` - Gauge of last successful scrape
 - `nucleares_exporter_simulator_up` - Gauge (1=up, 0=down)
 
 **Health Endpoints**:
+
 - `GET /health` - Returns 200 if exporter is running
 - `GET /ready` - Returns 200 if simulator is reachable
 
@@ -276,6 +309,7 @@ Expose metrics about the exporter itself:
 **Testing Approach**: Follow TDD - write tests before implementation.
 
 **Test Structure**:
+
 ```
 app/
   tests/
@@ -294,6 +328,7 @@ app/
 ```
 
 **Unit Tests** (fast, isolated):
+
 - Metric type inference: test all naming patterns
 - Label extraction: test various variable name formats
 - Value conversion: booleans → 0/1, states → numeric
@@ -301,27 +336,32 @@ app/
 - Parser logic: raw values → Prometheus format
 
 **Integration Tests** (with mocks):
+
 - Mock simulator API responses (success, timeout, invalid data)
 - Test full scrape flow: fetch → parse → format → respond
 - Test error scenarios: network failures, validation errors
 - Test health/ready endpoints
 
 **Fixtures**:
+
 - Capture real `WEBSERVER_BATCH_GET` response (via curl test)
 - Use as test fixture for consistent, realistic test data
 - Include edge cases: null values, missing fields, unexpected types
 
 **Test Tools**:
+
 - **Bun's built-in test runner** (`bun test`) - fast, native
 - **Zod** - schema validation in tests
 - No external test frameworks needed (Bun includes jest-compatible API)
 
 **Coverage Goals**:
+
 - Critical paths: 100% (parser, type inference, client)
 - Error handling: All error types exercised
 - Config validation: All valid/invalid cases
 
 **Test Commands** (in devenv.nix):
+
 ```nix
 scripts.test.exec = "bun test"
 scripts.test-watch.exec = "bun test --watch"
@@ -331,6 +371,7 @@ scripts.test-coverage.exec = "bun test --coverage"
 ## Project Structure & Build
 
 **Directory Structure**:
+
 ```
 nucleares-exporter/
 ├── devenv.nix                 # Dev environment & build config
@@ -371,6 +412,7 @@ nucleares-exporter/
 ```
 
 **Build Configuration** (devenv.nix):
+
 ```nix
 { pkgs, ... }: {
   languages = {
@@ -419,6 +461,7 @@ nucleares-exporter/
 ```
 
 **Dependencies** (package.json with pinned versions):
+
 ```json
 {
   "name": "nucleares-exporter",
@@ -439,6 +482,7 @@ nucleares-exporter/
 ## Implementation Phases
 
 **Phase 1: Discovery & Setup**
+
 1. Test simulator API with curl to understand `WEBSERVER_BATCH_GET` response format
 2. Create manual Zod schemas based on actual response structure
 3. Set up project structure with devenv.nix
@@ -446,6 +490,7 @@ nucleares-exporter/
 5. Configure TypeScript, Prettier, ESLint
 
 **Phase 2: Core Components (TDD)**
+
 1. **Simulator Client** (write tests first)
    - Fetch data from `WEBSERVER_BATCH_GET`
    - Zod validation of response
@@ -464,6 +509,7 @@ nucleares-exporter/
    - HELP and TYPE lines
 
 **Phase 3: HTTP Server**
+
 1. Implement Bun HTTP server
 2. `/metrics` endpoint - fetch, parse, format, return
 3. `/health` endpoint - basic health check
@@ -471,6 +517,7 @@ nucleares-exporter/
 5. Request logging middleware
 
 **Phase 4: Configuration & Error Handling**
+
 1. Environment variable loading
 2. Zod schema validation for config
 3. Structured logging setup (pino)
@@ -478,6 +525,7 @@ nucleares-exporter/
 5. Self-metrics (scrape counts, duration, etc.)
 
 **Phase 5: Integration & Deployment**
+
 1. Integration tests with mock simulator
 2. Manual testing against real simulator
 3. Build script in devenv.nix

@@ -1,81 +1,91 @@
-import { BatchResponseSchema, type BatchResponse } from './schemas'
+import { BatchResponseSchema, type BatchResponse } from "./schemas";
 
 export type Result<T, E = Error> =
   | { ok: true; value: T }
-  | { ok: false; error: E }
+  | { ok: false; error: E };
 
 export class NetworkError extends Error {
-  constructor(message: string, public cause?: unknown) {
-    super(message)
-    this.name = 'NetworkError'
+  constructor(
+    message: string,
+    public cause?: unknown,
+  ) {
+    super(message);
+    this.name = "NetworkError";
   }
 }
 
 export class ValidationError extends Error {
-  constructor(message: string, public cause?: unknown) {
-    super(message)
-    this.name = 'ValidationError'
+  constructor(
+    message: string,
+    public cause?: unknown,
+  ) {
+    super(message);
+    this.name = "ValidationError";
   }
 }
 
 export class TimeoutError extends Error {
   constructor(message: string) {
-    super(message)
-    this.name = 'TimeoutError'
+    super(message);
+    this.name = "TimeoutError";
   }
 }
 
 export async function fetchBatchData(
   apiUrl: string,
-  timeout: number
-): Promise<Result<BatchResponse, NetworkError | ValidationError | TimeoutError>> {
+  timeout: number,
+): Promise<
+  Result<BatchResponse, NetworkError | ValidationError | TimeoutError>
+> {
   try {
-    const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), timeout)
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
 
     // Use URL object to construct the endpoint
-    const url = new URL(apiUrl)
-    url.searchParams.set('variable', 'WEBSERVER_BATCH_GET')
+    const url = new URL(apiUrl);
+    url.searchParams.set("variable", "WEBSERVER_BATCH_GET");
 
     const response = await fetch(url, {
       signal: controller.signal,
-    })
+    });
 
-    clearTimeout(timeoutId)
+    clearTimeout(timeoutId);
 
     // The simulator API returns HTTP 500 even with valid data
     // Try to parse JSON regardless of HTTP status code
-    let data
+    let data;
     try {
-      data = await response.json()
+      data = await response.json();
     } catch {
       return {
         ok: false,
-        error: new NetworkError(`HTTP ${response.status}: ${response.statusText}`),
-      }
+        error: new NetworkError(
+          `HTTP ${response.status}: ${response.statusText}`,
+        ),
+      };
     }
 
-    const validated = BatchResponseSchema.safeParse(data)
+    const validated = BatchResponseSchema.safeParse(data);
 
     if (!validated.success) {
       return {
         ok: false,
-        error: new ValidationError('Invalid response format', validated.error),
-      }
+        error: new ValidationError("Invalid response format", validated.error),
+      };
     }
 
-    return { ok: true, value: validated.data }
+    return { ok: true, value: validated.data };
   } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') {
+    if (error instanceof Error && error.name === "AbortError") {
       return {
         ok: false,
         error: new TimeoutError(`Request timed out after ${timeout}ms`),
-      }
+      };
     }
 
     return {
       ok: false,
-      error: new NetworkError('Failed to fetch data', error),
-    }
+      error: new NetworkError("Failed to fetch data", error),
+    };
   }
 }
