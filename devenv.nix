@@ -94,6 +94,14 @@
     format.exec = "prettier --write .";
     format-check.exec = "prettier --check .";
     build.exec = "bun build app/main.ts --compile --minify --target=bun --outfile nucleares-exporter && strip nucleares-exporter";
+    build-container.exec = ''
+      echo "Building container image..."
+      container_path=$(devenv build outputs.nucleares-exporter-container)
+      echo "Copying tarball to current directory..."
+      cp "$container_path" nucleares-exporter.tar.gz
+      echo "✓ Container built and saved to: nucleares-exporter.tar.gz"
+      echo "  Load with: docker load < nucleares-exporter.tar.gz"
+    '';
   };
 
   pre-commit.hooks = {
