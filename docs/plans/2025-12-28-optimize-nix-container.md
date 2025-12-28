@@ -254,7 +254,7 @@ Logs: structured JSON format"
 
 Replace lines 68-108 (Docker/Nix section) with:
 
-```markdown
+````markdown
 ### Docker (Optimized Nix Build)
 
 #### Build Optimized Container Image
@@ -272,6 +272,7 @@ devenv container build nucleares-exporter
 # Load into Docker
 docker load < result
 ```
+````
 
 #### Using Docker Compose (Recommended)
 
@@ -303,7 +304,8 @@ docker run -d \
   -e SIMULATOR_API_URL=http://localhost:8080 \
   nucleares-exporter:latest
 ```
-```
+
+````
 
 **Step 2: Verify markdown formatting**
 
@@ -319,7 +321,7 @@ git commit -m "docs: update Docker build instructions for optimized container
 
 Document new Nix-based build process with size information
 and layer caching benefits"
-```
+````
 
 ---
 
