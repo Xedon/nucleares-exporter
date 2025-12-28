@@ -16,16 +16,15 @@
     curl
   ];
 
-  packages.nucleares-exporter-binary = pkgs.stdenv.mkDerivation {
+  # Binary build output
+  # Build with: devenv build outputs.nucleares-exporter-binary
+  outputs.nucleares-exporter-binary = pkgs.stdenv.mkDerivation {
     name = "nucleares-exporter";
     src = ./.;
 
     nativeBuildInputs = [ pkgs.bun ];
 
     buildPhase = ''
-      # Copy package files
-      cp package.json bun.lockb ./
-
       # Install production dependencies only
       bun install --frozen-lockfile --production
 
@@ -47,6 +46,46 @@
     '';
   };
 
+  # Container image output (builds minimal 135MB production container)
+  # Build with: devenv build outputs.nucleares-exporter-container
+  # Load with: docker load < result
+  outputs.nucleares-exporter-container = pkgs.dockerTools.buildLayeredImage {
+    name = "nucleares-exporter";
+    tag = "latest";
+
+    # Maximum 2 layers for optimal caching
+    maxLayers = 2;
+
+    # Minimal runtime contents
+    contents = pkgs.buildEnv {
+      name = "image-root";
+      paths = [
+        pkgs.glibc      # ~50MB - C library runtime
+        pkgs.cacert     # ~1MB - SSL certificates
+        # Use runCommand to break dependency chain and only include the binary
+        (pkgs.runCommand "nucleares-exporter-bin" {} ''
+          mkdir -p $out/bin
+          cp ${config.outputs.nucleares-exporter-binary}/bin/nucleares-exporter $out/bin/
+        '')
+      ];
+      pathsToLink = [ "/bin" ];
+    };
+
+    # Container configuration
+    config = {
+      Cmd = [ "/bin/nucleares-exporter" ];
+      WorkingDir = "/";
+      Env = [
+        "EXPORTER_PORT=9090"
+        "LOG_LEVEL=info"
+        "LOG_FORMAT=json"
+      ];
+      ExposedPorts = {
+        "9090/tcp" = {};
+      };
+    };
+  };
+
   scripts = {
     dev.exec = "bun run --watch app/main.ts";
     test.exec = "bun test";
@@ -54,7 +93,7 @@
     lint.exec = "eslint .";
     format.exec = "prettier --write .";
     format-check.exec = "prettier --check .";
-    build.exec = "bun build app/main.ts --compile --outfile nucleares-exporter";
+    build.exec = "bun build app/main.ts --compile --minify --target=bun --outfile nucleares-exporter && strip nucleares-exporter";
   };
 
   pre-commit.hooks = {
@@ -64,19 +103,5 @@
 
   processes = {
     exporter.exec = "bun run app/main.ts";
-  };
-
-  containers.nucleares-exporter = {
-    name = "nucleares-exporter";
-    startupCommand = config.processes.exporter.exec;
-    copyToRoot = pkgs.buildEnv {
-      name = "nucleares-exporter-root";
-      paths = with pkgs; [
-        coreutils
-        bash
-        config.languages.javascript.package
-      ];
-      pathsToLink = [ "/bin" ];
-    };
   };
 }

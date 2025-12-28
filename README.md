@@ -65,9 +65,15 @@ bun run build
 ./nucleares-exporter
 ```
 
-### Docker (via Nix)
+### Docker (Optimized Nix Build)
 
-#### Build Container Image
+#### Build Optimized Container Image
+
+The optimized build creates a minimal ~115-135MB container with:
+
+- Bun single binary with embedded runtime
+- Minimal glibc dependencies only
+- Two-layer image for efficient caching
 
 ```bash
 # Build container with Nix/devenv

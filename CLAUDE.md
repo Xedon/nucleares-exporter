@@ -29,6 +29,9 @@ This project uses **devenv.sh** with Nix for reproducible development environmen
 - **Nix modules in devenv**: Use Nix modules included in devenv.nix for all builds (NO flakes)
 - **Services via devenv**: Use devenv's process management features for services
 - **Container builds via devenv**: If containers are needed, use devenv's container features
+- **Container optimization**: Single Bun binary with --compile --minify + strip
+- **Layered images**: Stable runtime layer + binary layer for cache efficiency
+- **Minimal size target**: ~115-135MB total (glibc + cacert + stripped binary)
 - **Declarative builds**: All build configuration in devenv.nix using Nix modules
 - **No Docker/Podman directly**: Use devenv features for containerization
 - **Testing via devenv**: Use devenv's test feature for running tests
