@@ -139,7 +139,7 @@ docker-compose logs -f
 docker-compose down
 ```
 
-**Note:** The stack automatically uses your current user's UID and GID to avoid permission issues with mounted volumes. The `UID` and `GID` environment variables are read from your shell.
+**Note:** The stack automatically uses your current user's UID and GID for Prometheus and Grafana services. The `UID` and `GID` environment variables are read from your shell.
 
 #### Access Services
 
@@ -183,19 +183,34 @@ nucleares_rod{variable=~"ROD_BANK_POS.*"}
 
 #### Data Persistence
 
-Prometheus data is stored in `deployment/prometheus/data/` with 30-day retention.
+Prometheus data is stored in a Docker volume (`prometheus-data`) with 30-day retention.
 
 **Preserve data when stopping:**
 
 ```bash
-docker-compose down  # Keeps prometheus data
+docker-compose down  # Keeps prometheus data in volume
 ```
 
 **Remove all data:**
 
 ```bash
-docker-compose down -v
-rm -rf deployment/prometheus/data/*
+docker-compose down -v  # Removes volume and all data
+```
+
+**Backup volume data:**
+
+```bash
+# Backup
+docker run --rm \
+  -v nucleares-exporter_prometheus-data:/data \
+  -v $(pwd):/backup \
+  alpine tar czf /backup/prometheus-backup.tar.gz -C /data .
+
+# Restore
+docker run --rm \
+  -v nucleares-exporter_prometheus-data:/data \
+  -v $(pwd):/backup \
+  alpine tar xzf /backup/prometheus-backup.tar.gz -C /data
 ```
 
 ## API Endpoints
