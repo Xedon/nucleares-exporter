@@ -1,7 +1,7 @@
 import pino from "pino";
 
 export type LoggerConfig = {
-  level: "error" | "warn" | "info" | "debug";
+  level: "error" | "warn" | "info" | "debug" | "silent";
   format: "json" | "pretty";
 };
 
