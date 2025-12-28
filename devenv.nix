@@ -9,11 +9,42 @@
     };
   };
 
+  # Binary build package
   packages = with pkgs; [
     git
     opencode
     claude-code
     curl
+    (stdenv.mkDerivation {
+      name = "nucleares-exporter-binary";
+      src = ./.;
+
+      nativeBuildInputs = [ bun ];
+
+      buildPhase = ''
+        # Copy package files
+        cp package.json bun.lockb ./
+
+        # Install production dependencies only
+        bun install --frozen-lockfile --production
+
+        # Compile with optimizations
+        bun build \
+          --compile \
+          --minify \
+          --target=bun \
+          --outfile=nucleares-exporter \
+          app/main.ts
+
+        # Strip debug symbols
+        strip nucleares-exporter
+      '';
+
+      installPhase = ''
+        mkdir -p $out/bin
+        cp nucleares-exporter $out/bin/
+      '';
+    })
   ];
 
   scripts = {
@@ -33,19 +64,5 @@
 
   processes = {
     exporter.exec = "bun run app/main.ts";
-  };
-
-  containers.nucleares-exporter = {
-    name = "nucleares-exporter";
-    startupCommand = config.processes.exporter.exec;
-    copyToRoot = pkgs.buildEnv {
-      name = "nucleares-exporter-root";
-      paths = with pkgs; [
-        coreutils
-        bash
-        config.languages.javascript.package
-      ];
-      pathsToLink = [ "/bin" ];
-    };
   };
 }
