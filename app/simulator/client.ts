@@ -56,11 +56,25 @@ export async function fetchBatchData(
       "Starting simulator API request",
     );
 
+    const startTime = performance.now();
+
     const response = await fetch(url, {
       signal: controller.signal,
     });
 
     clearTimeout(timeoutId);
+
+    const duration = performance.now() - startTime;
+
+    logger.debug(
+      {
+        httpStatus: response.status,
+        statusText: response.statusText,
+        durationMs: Math.round(duration),
+        operation: "simulator_fetch",
+      },
+      "Received simulator API response",
+    );
 
     // The simulator API returns HTTP 500 even with valid data
     // Try to parse JSON regardless of HTTP status code

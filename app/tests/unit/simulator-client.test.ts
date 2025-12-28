@@ -104,4 +104,35 @@ describe("fetchBatchData", () => {
       "Starting simulator API request",
     );
   });
+
+  test("logs response received with status and timing", async () => {
+    const logger = createLogger({ level: "debug", format: "json" });
+    const debugSpy = vi.spyOn(logger, "debug");
+
+    const mockBatchResponse = {
+      values: {
+        CORE_TEMP: 350.5,
+        CORE_PRESSURE: 15.7,
+      },
+    };
+
+    const mockResponse = {
+      status: 500,
+      statusText: "Internal Server Error",
+      json: async () => mockBatchResponse,
+    };
+    global.fetch = vi.fn().mockResolvedValue(mockResponse);
+
+    await fetchBatchData("http://test.com", 5000, logger);
+
+    expect(debugSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        httpStatus: 500,
+        statusText: "Internal Server Error",
+        durationMs: expect.any(Number),
+        operation: "simulator_fetch",
+      }),
+      "Received simulator API response",
+    );
+  });
 });
