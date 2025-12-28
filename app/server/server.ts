@@ -10,12 +10,12 @@ export function createServer(config: Config, logger: Logger) {
 
       if (url.pathname === "/metrics") {
         logger.info({ path: "/metrics" }, "Handling metrics request");
-        return await handleMetrics(config);
+        return await handleMetrics(config, logger);
       }
 
       if (url.pathname === "/health") {
         logger.info({ path: "/health" }, "Handling health check");
-        return await handleHealth(config);
+        return await handleHealth(config, logger);
       }
 
       if (url.pathname === "/ready") {

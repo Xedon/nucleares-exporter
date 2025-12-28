@@ -2,11 +2,16 @@ import type { Config } from "@/config/schema";
 import { fetchBatchData } from "@/simulator/client";
 import { parseMetrics } from "@/metrics/parser";
 import { formatPrometheusMetrics } from "@/metrics/formatter";
+import type { Logger } from "@/logging/logger";
 
-export async function handleMetrics(config: Config): Promise<Response> {
+export async function handleMetrics(
+  config: Config,
+  logger: Logger,
+): Promise<Response> {
   const fetchResult = await fetchBatchData(
     config.simulatorApiUrl.toString(),
     config.simulatorTimeout,
+    logger,
   );
 
   if (!fetchResult.ok) {
@@ -36,10 +41,14 @@ export async function handleMetrics(config: Config): Promise<Response> {
   });
 }
 
-export async function handleHealth(config: Config): Promise<Response> {
+export async function handleHealth(
+  config: Config,
+  logger: Logger,
+): Promise<Response> {
   const fetchResult = await fetchBatchData(
     config.simulatorApiUrl.toString(),
     config.simulatorTimeout,
+    logger,
   );
 
   if (!fetchResult.ok) {

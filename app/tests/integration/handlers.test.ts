@@ -1,6 +1,8 @@
-import { describe, test, expect, mock } from "bun:test";
+import { describe, test, expect, mock, vi, afterEach } from "bun:test";
 import { handleMetrics, handleHealth, handleReady } from "@/server/handlers";
 import type { Config } from "@/config/schema";
+import { createLogger } from "@/logging/logger";
+import * as client from "@/simulator/client";
 
 const mockConfig: Config = {
   simulatorApiUrl: new URL("http://localhost:8080"),
@@ -12,7 +14,32 @@ const mockConfig: Config = {
   logFormat: "json",
 };
 
+const mockLogger = createLogger({ level: "error", format: "json" });
+
 describe("handleMetrics", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test("passes logger to fetchBatchData", async () => {
+    const mockBatchData = [
+      { variable: "CORE_TEMP", value: 350.5, unit: "celsius" },
+    ];
+
+    const spy = vi.spyOn(client, "fetchBatchData").mockResolvedValue({
+      ok: true,
+      value: mockBatchData,
+    });
+
+    await handleMetrics(mockConfig, mockLogger);
+
+    expect(spy).toHaveBeenCalledWith(
+      "http://localhost:8080/",
+      5000,
+      mockLogger,
+    );
+  });
+
   test("returns 200 with Prometheus metrics on success", async () => {
     const mockFetch = mock(() =>
       Promise.resolve(
@@ -29,7 +56,7 @@ describe("handleMetrics", () => {
 
     global.fetch = mockFetch;
 
-    const response = await handleMetrics(mockConfig);
+    const response = await handleMetrics(mockConfig, mockLogger);
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toBe(
@@ -46,7 +73,7 @@ describe("handleMetrics", () => {
     const mockFetch = mock(() => Promise.reject(new Error("Network error")));
     global.fetch = mockFetch;
 
-    const response = await handleMetrics(mockConfig);
+    const response = await handleMetrics(mockConfig, mockLogger);
 
     expect(response.status).toBe(500);
     const body = await response.text();
@@ -59,7 +86,7 @@ describe("handleMetrics", () => {
     );
     global.fetch = mockFetch;
 
-    const response = await handleMetrics(mockConfig);
+    const response = await handleMetrics(mockConfig, mockLogger);
 
     expect(response.status).toBe(500);
     const body = await response.text();
@@ -76,7 +103,7 @@ describe("handleHealth", () => {
     );
     global.fetch = mockFetch;
 
-    const response = await handleHealth(mockConfig);
+    const response = await handleHealth(mockConfig, mockLogger);
 
     expect(response.status).toBe(200);
     const body = await response.json();
@@ -89,7 +116,7 @@ describe("handleHealth", () => {
     );
     global.fetch = mockFetch;
 
-    const response = await handleHealth(mockConfig);
+    const response = await handleHealth(mockConfig, mockLogger);
 
     expect(response.status).toBe(503);
     const body = await response.json();
