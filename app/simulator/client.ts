@@ -78,6 +78,15 @@ export async function fetchBatchData(
 
     // The simulator API returns HTTP 500 even with valid data
     // Try to parse JSON regardless of HTTP status code
+    if (response.status === 500) {
+      logger.warn(
+        {
+          httpStatus: 500,
+          operation: "simulator_fetch",
+        },
+        "Simulator returned HTTP 500, attempting to parse response anyway",
+      );
+    }
     let data;
     try {
       data = await response.json();
