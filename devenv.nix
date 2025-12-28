@@ -17,6 +17,7 @@
   ];
 
   # Binary build output
+  # Build with: devenv build outputs.nucleares-exporter-binary
   outputs.nucleares-exporter-binary = pkgs.stdenv.mkDerivation {
     name = "nucleares-exporter";
     src = ./.;
@@ -45,6 +46,46 @@
     '';
   };
 
+  # Container image output (builds minimal 135MB production container)
+  # Build with: devenv build outputs.nucleares-exporter-container
+  # Load with: docker load < result
+  outputs.nucleares-exporter-container = pkgs.dockerTools.buildLayeredImage {
+    name = "nucleares-exporter";
+    tag = "latest";
+
+    # Maximum 2 layers for optimal caching
+    maxLayers = 2;
+
+    # Minimal runtime contents
+    contents = pkgs.buildEnv {
+      name = "image-root";
+      paths = [
+        pkgs.glibc      # ~50MB - C library runtime
+        pkgs.cacert     # ~1MB - SSL certificates
+        # Use runCommand to break dependency chain and only include the binary
+        (pkgs.runCommand "nucleares-exporter-bin" {} ''
+          mkdir -p $out/bin
+          cp ${config.outputs.nucleares-exporter-binary}/bin/nucleares-exporter $out/bin/
+        '')
+      ];
+      pathsToLink = [ "/bin" ];
+    };
+
+    # Container configuration
+    config = {
+      Cmd = [ "/bin/nucleares-exporter" ];
+      WorkingDir = "/";
+      Env = [
+        "EXPORTER_PORT=9090"
+        "LOG_LEVEL=info"
+        "LOG_FORMAT=json"
+      ];
+      ExposedPorts = {
+        "9090/tcp" = {};
+      };
+    };
+  };
+
   scripts = {
     dev.exec = "bun run --watch app/main.ts";
     test.exec = "bun test";
@@ -63,19 +104,4 @@
   processes = {
     exporter.exec = "bun run app/main.ts";
   };
-
-  # NOTE: Container building is done via build-minimal-container.nix
-  #
-  # devenv's container system includes the full development environment (~7.2GB).
-  # For production, use the standalone build script instead:
-  #
-  #   nix-build build-minimal-container.nix
-  #
-  # This produces a minimal 135MB container with only:
-  # - glibc (runtime dependency)
-  # - cacert (SSL certificates)
-  # - nucleares-exporter binary (stripped and minified)
-  #
-  # The resulting tarball can be loaded into Docker/Podman:
-  #   docker load < /nix/store/.../nucleares-exporter.tar.gz
 }
