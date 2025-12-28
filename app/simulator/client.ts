@@ -111,6 +111,14 @@ export async function fetchBatchData(
     const validated = BatchResponseSchema.safeParse(data);
 
     if (!validated.success) {
+      logger.error(
+        {
+          validationErrors: validated.error.issues.slice(0, 3),
+          operation: "simulator_fetch",
+        },
+        "Simulator response failed validation",
+      );
+
       return {
         ok: false,
         error: new ValidationError("Invalid response format", validated.error),
@@ -128,11 +136,28 @@ export async function fetchBatchData(
     return { ok: true, value: validated.data };
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
+      logger.error(
+        {
+          timeout,
+          operation: "simulator_fetch",
+        },
+        `Simulator request timed out after ${timeout}ms`,
+      );
+
       return {
         ok: false,
         error: new TimeoutError(`Request timed out after ${timeout}ms`),
       };
     }
+
+    logger.error(
+      {
+        error: error instanceof Error ? error.message : String(error),
+        cause: error instanceof Error ? error.cause : undefined,
+        operation: "simulator_fetch",
+      },
+      "Simulator request failed with network error",
+    );
 
     return {
       ok: false,

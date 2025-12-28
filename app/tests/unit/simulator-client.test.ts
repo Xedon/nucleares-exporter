@@ -217,4 +217,65 @@ describe("fetchBatchData", () => {
       "Failed to parse simulator response as JSON",
     );
   });
+
+  test("logs validation errors with details", async () => {
+    const logger = createLogger({ level: "error", format: "json" });
+    const errorSpy = vi.spyOn(logger, "error");
+
+    const invalidData = [{ wrong: "schema" }];
+    const mockResponse = {
+      status: 500,
+      json: async () => invalidData,
+    };
+    global.fetch = vi.fn().mockResolvedValue(mockResponse);
+
+    await fetchBatchData("http://test.com", 5000, logger);
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        validationErrors: expect.any(Array),
+        operation: "simulator_fetch",
+      }),
+      "Simulator response failed validation",
+    );
+  });
+
+  test("logs timeout errors with timeout value", async () => {
+    const logger = createLogger({ level: "error", format: "json" });
+    const errorSpy = vi.spyOn(logger, "error");
+
+    global.fetch = vi.fn().mockImplementation(() => {
+      const error = new Error("Aborted");
+      error.name = "AbortError";
+      throw error;
+    });
+
+    await fetchBatchData("http://test.com", 5000, logger);
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        timeout: 5000,
+        operation: "simulator_fetch",
+      }),
+      "Simulator request timed out after 5000ms",
+    );
+  });
+
+  test("logs network errors with cause", async () => {
+    const logger = createLogger({ level: "error", format: "json" });
+    const errorSpy = vi.spyOn(logger, "error");
+
+    const networkError = new Error("Network failed");
+    global.fetch = vi.fn().mockRejectedValue(networkError);
+
+    await fetchBatchData("http://test.com", 5000, logger);
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: "Network failed",
+        operation: "simulator_fetch",
+      }),
+      "Simulator request failed with network error",
+    );
+  });
 });
