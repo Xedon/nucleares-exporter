@@ -55,7 +55,7 @@
     lint.exec = "eslint .";
     format.exec = "prettier --write .";
     format-check.exec = "prettier --check .";
-    build.exec = "bun build app/main.ts --compile --outfile nucleares-exporter";
+    build.exec = "bun build app/main.ts --compile --minify --target=bun --outfile nucleares-exporter && strip nucleares-exporter";
   };
 
   pre-commit.hooks = {
