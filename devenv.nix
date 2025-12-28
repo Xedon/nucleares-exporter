@@ -1,4 +1,10 @@
-{ pkgs, lib, config, inputs, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  inputs,
+  ...
+}:
 
 {
   languages = {
@@ -35,9 +41,6 @@
         --target=bun \
         --outfile=nucleares-exporter \
         app/main.ts
-
-      # Strip debug symbols
-      strip nucleares-exporter
     '';
 
     installPhase = ''
@@ -60,10 +63,10 @@
     contents = pkgs.buildEnv {
       name = "image-root";
       paths = [
-        pkgs.glibc      # ~50MB - C library runtime
-        pkgs.cacert     # ~1MB - SSL certificates
+        pkgs.glibc # ~50MB - C library runtime
+        pkgs.cacert # ~1MB - SSL certificates
         # Use runCommand to break dependency chain and only include the binary
-        (pkgs.runCommand "nucleares-exporter-bin" {} ''
+        (pkgs.runCommand "nucleares-exporter-bin" { } ''
           mkdir -p $out/bin
           cp ${config.outputs.nucleares-exporter-binary}/bin/nucleares-exporter $out/bin/
         '')
@@ -81,7 +84,7 @@
         "LOG_FORMAT=json"
       ];
       ExposedPorts = {
-        "9090/tcp" = {};
+        "9090/tcp" = { };
       };
     };
   };
@@ -93,7 +96,7 @@
     lint.exec = "eslint .";
     format.exec = "prettier --write .";
     format-check.exec = "prettier --check .";
-    build.exec = "bun build app/main.ts --compile --minify --target=bun --outfile nucleares-exporter && strip nucleares-exporter";
+    build.exec = "bun build app/main.ts --compile --minify --target=bun --outfile nucleares-exporter";
     build-container.exec = ''
       echo "Building container image..."
       container_path=$(devenv build outputs.nucleares-exporter-container)
