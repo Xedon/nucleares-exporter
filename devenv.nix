@@ -64,28 +64,18 @@
     exporter.exec = "bun run app/main.ts";
   };
 
-  # Optimized container with layered image
-  containers.nucleares-exporter = {
-    name = "nucleares-exporter";
-    version = "latest";
-
-    # Minimal container with layered caching
-    copyToRoot = pkgs.buildEnv {
-      name = "image-root";
-      paths = [
-        # Layer 1: Minimal runtime dependencies (stable, ~10-15MB)
-        pkgs.glibc
-        pkgs.cacert  # SSL certificates for HTTPS
-        # Layer 2: Compiled binary (changes frequently, ~100MB)
-        config.outputs.nucleares-exporter-binary
-      ];
-      pathsToLink = [ "/bin" ];
-    };
-
-    # Container startup command
-    startupCommand = "/bin/nucleares-exporter";
-
-    # Use maxLayers for optimization
-    maxLayers = 2;
-  };
+  # NOTE: Container building is done via build-minimal-container.nix
+  #
+  # devenv's container system includes the full development environment (~7.2GB).
+  # For production, use the standalone build script instead:
+  #
+  #   nix-build build-minimal-container.nix
+  #
+  # This produces a minimal 135MB container with only:
+  # - glibc (runtime dependency)
+  # - cacert (SSL certificates)
+  # - nucleares-exporter binary (stripped and minified)
+  #
+  # The resulting tarball can be loaded into Docker/Podman:
+  #   docker load < /nix/store/.../nucleares-exporter.tar.gz
 }
