@@ -118,6 +118,84 @@ docker run -d \
   nucleares-exporter:latest
 ```
 
+### Docker Compose Stack (with Monitoring)
+
+The complete stack includes Prometheus for metrics storage and Grafana for visualization.
+
+#### Build and Start Stack
+
+```bash
+# Build exporter image
+devenv shell build-container
+docker load < nucleares-exporter.tar.gz
+
+# Start all services
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop stack
+docker-compose down
+```
+
+#### Access Services
+
+- **Exporter metrics**: http://localhost:9090/metrics
+- **Prometheus**: http://localhost:9091
+- **Grafana**: http://localhost:3000 (login: admin/admin)
+
+#### Grafana Dashboard
+
+An example dashboard is automatically loaded showing:
+
+- Core temperature
+- Power output
+
+**Add custom dashboards:**
+
+1. **Via file** (auto-loaded):
+
+   ```bash
+   cp my-dashboard.json deployment/grafana/dashboards/
+   # Grafana reloads automatically
+   ```
+
+2. **Via Grafana UI**:
+   - Create dashboard in Grafana
+   - Share → Export → Save JSON
+   - Copy to `deployment/grafana/dashboards/`
+
+**Useful queries:**
+
+```promql
+# Fuel bay temperatures
+nucleares_fuel{metric="temperature"}
+
+# Coolant pump speeds
+nucleares_coolant{metric="speed"}
+
+# Rod positions
+nucleares_rod{variable=~"ROD_BANK_POS.*"}
+```
+
+#### Data Persistence
+
+Prometheus data is stored in `deployment/prometheus/data/` with 30-day retention.
+
+**Preserve data when stopping:**
+
+```bash
+docker-compose down  # Keeps prometheus data
+```
+
+**Remove all data:**
+
+```bash
+docker-compose down -v
+rm -rf deployment/prometheus/data/*
+```
+
 ## API Endpoints
 
 ### `GET /metrics`
@@ -240,7 +318,9 @@ app/
 
 ## Prometheus Configuration
 
-Add to your `prometheus.yml`:
+**Using docker-compose stack:** Prometheus is pre-configured (see Docker Compose Stack section above).
+
+**External Prometheus:** Add to your `prometheus.yml`:
 
 ```yaml
 scrape_configs:
