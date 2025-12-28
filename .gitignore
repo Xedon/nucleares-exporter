@@ -26,7 +26,7 @@ dist/
 bun.lockb
 
 # Compiled binary
-nucleares-exporter
+nucleares-exporter*
 
 # Prometheus data
 deployment/prometheus/data/*

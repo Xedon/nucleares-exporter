@@ -30,17 +30,20 @@
 
     nativeBuildInputs = [ pkgs.bun ];
 
+    # CRITICAL: Disable automatic stripping by Nix
+    # Stripping breaks Bun compiled binaries - removes symbols needed to execute embedded JS
+    dontStrip = true;
+
     buildPhase = ''
       # Install production dependencies only
       bun install --frozen-lockfile --production
 
       # Compile with optimizations
-      bun build \
+      bun build app/main.ts \
         --compile \
         --minify \
         --target=bun \
-        --outfile=nucleares-exporter \
-        app/main.ts
+        --outfile=nucleares-exporter
     '';
 
     installPhase = ''
@@ -55,9 +58,6 @@
   outputs.nucleares-exporter-container = pkgs.dockerTools.buildLayeredImage {
     name = "nucleares-exporter";
     tag = "latest";
-
-    # Maximum 2 layers for optimal caching
-    maxLayers = 2;
 
     # Minimal runtime contents
     contents = pkgs.buildEnv {
@@ -96,12 +96,18 @@
     lint.exec = "eslint .";
     format.exec = "prettier --write .";
     format-check.exec = "prettier --check .";
-    build.exec = "bun build app/main.ts --compile --minify --target=bun --outfile nucleares-exporter";
+    build.exec = ''
+      echo "Building binary..."
+      binary_path=$(devenv build outputs.nucleares-exporter-binary)
+      echo "Copying binary to current directory..."
+      cp -f "$binary_path/bin/nucleares-exporter" nucleares-exporter
+      echo "✓ Binary built and saved to: nucleares-exporter"
+    '';
     build-container.exec = ''
       echo "Building container image..."
       container_path=$(devenv build outputs.nucleares-exporter-container)
       echo "Copying tarball to current directory..."
-      cp "$container_path" nucleares-exporter.tar.gz
+      cp -f "$container_path" nucleares-exporter.tar.gz
       echo "✓ Container built and saved to: nucleares-exporter.tar.gz"
       echo "  Load with: docker load < nucleares-exporter.tar.gz"
     '';
