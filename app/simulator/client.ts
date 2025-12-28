@@ -1,4 +1,5 @@
 import { BatchResponseSchema, type BatchResponse } from "./schemas";
+import type { Logger } from "@/logging/logger";
 
 export type Result<T, E = Error> =
   | { ok: true; value: T }
@@ -34,6 +35,7 @@ export class TimeoutError extends Error {
 export async function fetchBatchData(
   apiUrl: string,
   timeout: number,
+  logger: Logger,
 ): Promise<
   Result<BatchResponse, NetworkError | ValidationError | TimeoutError>
 > {

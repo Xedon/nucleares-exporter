@@ -1,7 +1,10 @@
 import { describe, test, expect, mock } from "bun:test";
 import { fetchBatchData } from "@/simulator/client";
+import { createLogger } from "@/logging/logger";
 
 describe("fetchBatchData", () => {
+  const mockLogger = createLogger({ level: "error", format: "json" });
+
   test("fetches and validates data successfully", async () => {
     const mockFetch = mock(() =>
       Promise.resolve(
@@ -18,7 +21,11 @@ describe("fetchBatchData", () => {
     );
     global.fetch = mockFetch as any;
 
-    const result = await fetchBatchData("http://localhost:8080", 5000);
+    const result = await fetchBatchData(
+      "http://localhost:8080",
+      5000,
+      mockLogger,
+    );
 
     expect(result.ok).toBe(true);
     if (result.ok) {
@@ -30,7 +37,11 @@ describe("fetchBatchData", () => {
     const mockFetch = mock(() => Promise.reject(new Error("Network error")));
     global.fetch = mockFetch as any;
 
-    const result = await fetchBatchData("http://localhost:8080", 5000);
+    const result = await fetchBatchData(
+      "http://localhost:8080",
+      5000,
+      mockLogger,
+    );
 
     expect(result.ok).toBe(false);
   });
@@ -41,7 +52,11 @@ describe("fetchBatchData", () => {
     );
     global.fetch = mockFetch as any;
 
-    const result = await fetchBatchData("http://localhost:8080", 5000);
+    const result = await fetchBatchData(
+      "http://localhost:8080",
+      5000,
+      mockLogger,
+    );
 
     expect(result.ok).toBe(false);
   });
@@ -52,7 +67,11 @@ describe("fetchBatchData", () => {
     );
     global.fetch = mockFetch as any;
 
-    const result = await fetchBatchData("http://localhost:8080", 5000);
+    const result = await fetchBatchData(
+      "http://localhost:8080",
+      5000,
+      mockLogger,
+    );
 
     expect(result.ok).toBe(false);
   });
