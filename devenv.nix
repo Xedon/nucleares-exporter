@@ -16,6 +16,37 @@
     curl
   ];
 
+  packages.nucleares-exporter-binary = pkgs.stdenv.mkDerivation {
+    name = "nucleares-exporter";
+    src = ./.;
+
+    nativeBuildInputs = [ pkgs.bun ];
+
+    buildPhase = ''
+      # Copy package files
+      cp package.json bun.lockb ./
+
+      # Install production dependencies only
+      bun install --frozen-lockfile --production
+
+      # Compile with optimizations
+      bun build \
+        --compile \
+        --minify \
+        --target=bun \
+        --outfile=nucleares-exporter \
+        app/main.ts
+
+      # Strip debug symbols
+      strip nucleares-exporter
+    '';
+
+    installPhase = ''
+      mkdir -p $out/bin
+      cp nucleares-exporter $out/bin/
+    '';
+  };
+
   scripts = {
     dev.exec = "bun run --watch app/main.ts";
     test.exec = "bun test";
