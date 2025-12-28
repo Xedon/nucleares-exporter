@@ -91,6 +91,15 @@ export async function fetchBatchData(
     try {
       data = await response.json();
     } catch {
+      logger.error(
+        {
+          httpStatus: response.status,
+          statusText: response.statusText,
+          operation: "simulator_fetch",
+        },
+        "Failed to parse simulator response as JSON",
+      );
+
       return {
         ok: false,
         error: new NetworkError(
@@ -107,6 +116,14 @@ export async function fetchBatchData(
         error: new ValidationError("Invalid response format", validated.error),
       };
     }
+
+    logger.debug(
+      {
+        recordCount: Object.keys(validated.data.values).length,
+        operation: "simulator_fetch",
+      },
+      "Simulator data validated successfully",
+    );
 
     return { ok: true, value: validated.data };
   } catch (error) {

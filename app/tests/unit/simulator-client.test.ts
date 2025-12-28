@@ -164,4 +164,57 @@ describe("fetchBatchData", () => {
       "Simulator returned HTTP 500, attempting to parse response anyway",
     );
   });
+
+  test("logs validation success with record count", async () => {
+    const logger = createLogger({ level: "debug", format: "json" });
+    const debugSpy = vi.spyOn(logger, "debug");
+
+    const mockBatchResponse = {
+      values: {
+        CORE_TEMP: 350.5,
+        CORE_PRESSURE: 15.7,
+      },
+    };
+
+    const mockResponse = {
+      status: 500,
+      json: async () => mockBatchResponse,
+    };
+    global.fetch = vi.fn().mockResolvedValue(mockResponse);
+
+    await fetchBatchData("http://test.com", 5000, logger);
+
+    expect(debugSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recordCount: Object.keys(mockBatchResponse.values).length,
+        operation: "simulator_fetch",
+      }),
+      "Simulator data validated successfully",
+    );
+  });
+
+  test("logs error when JSON parse fails", async () => {
+    const logger = createLogger({ level: "error", format: "json" });
+    const errorSpy = vi.spyOn(logger, "error");
+
+    const mockResponse = {
+      status: 500,
+      statusText: "Internal Server Error",
+      json: async () => {
+        throw new Error("Invalid JSON");
+      },
+    };
+    global.fetch = vi.fn().mockResolvedValue(mockResponse);
+
+    await fetchBatchData("http://test.com", 5000, logger);
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        httpStatus: 500,
+        statusText: "Internal Server Error",
+        operation: "simulator_fetch",
+      }),
+      "Failed to parse simulator response as JSON",
+    );
+  });
 });
