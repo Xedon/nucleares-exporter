@@ -28,6 +28,10 @@ bun.lockb
 # Compiled binary
 nucleares-exporter
 
+# Prometheus data
+deployment/prometheus/data/*
+!deployment/prometheus/data/.gitkeep
+
 # IDE
 .vscode/
 .idea/
