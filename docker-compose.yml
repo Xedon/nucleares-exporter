@@ -9,7 +9,7 @@ services:
       - "9090:9090"
     environment:
       # Simulator API (adjust to your setup)
-      SIMULATOR_API_URL: http://host.docker.internal:8080
+      SIMULATOR_API_URL: http://host.docker.internal:8080/
 
       # Exporter configuration
       EXPORTER_PORT: 9090
@@ -18,7 +18,7 @@ services:
       FAIL_ON_ERROR: "true"
 
       # Logging
-      LOG_LEVEL: info
+      LOG_LEVEL: debug
       LOG_FORMAT: json
 
     # Health check
@@ -43,11 +43,15 @@ services:
     # For macOS/Windows: use extra_hosts to access host
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    network_mode: bridge
 
   prometheus:
     image: prom/prometheus:latest
     user: "${UID:-1000}:${GID:-1000}"
     restart: unless-stopped
+    network_mode: bridge
+    links:
+      - nucleares-exporter
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
@@ -70,6 +74,9 @@ services:
     image: grafana/grafana:latest
     user: "${UID:-1000}:${GID:-1000}"
     restart: unless-stopped
+    network_mode: bridge
+    links:
+      - prometheus
     ports:
       - "3001:3000"
     environment:
