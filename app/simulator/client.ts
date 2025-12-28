@@ -47,6 +47,15 @@ export async function fetchBatchData(
     const url = new URL(apiUrl);
     url.searchParams.set("variable", "WEBSERVER_BATCH_GET");
 
+    logger.debug(
+      {
+        url: url.toString(),
+        timeout,
+        operation: "simulator_fetch",
+      },
+      "Starting simulator API request",
+    );
+
     const response = await fetch(url, {
       signal: controller.signal,
     });

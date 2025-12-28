@@ -1,4 +1,4 @@
-import { describe, test, expect, mock } from "bun:test";
+import { describe, test, expect, mock, vi } from "bun:test";
 import { fetchBatchData } from "@/simulator/client";
 import { createLogger } from "@/logging/logger";
 
@@ -74,5 +74,34 @@ describe("fetchBatchData", () => {
     );
 
     expect(result.ok).toBe(false);
+  });
+
+  test("logs request start with URL and timeout", async () => {
+    const logger = createLogger({ level: "debug", format: "json" });
+    const debugSpy = vi.spyOn(logger, "debug");
+
+    const mockBatchResponse = {
+      values: {
+        CORE_TEMP: 350.5,
+        CORE_PRESSURE: 15.7,
+      },
+    };
+
+    const mockResponse = {
+      status: 500,
+      json: async () => mockBatchResponse,
+    };
+    global.fetch = vi.fn().mockResolvedValue(mockResponse);
+
+    await fetchBatchData("http://test.com", 5000, logger);
+
+    expect(debugSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: "http://test.com/?variable=WEBSERVER_BATCH_GET",
+        timeout: 5000,
+        operation: "simulator_fetch",
+      }),
+      "Starting simulator API request",
+    );
   });
 });
