@@ -1,11 +1,9 @@
 {
-  "alwaysThinkingEnabled": true,
-  "enabledPlugins": {
-    "superpowers@superpowers-marketplace": true
-  },
   "permissions": {
     "allow": [
       "Bash(curl:*)",
+      "Bash(cat:*)",
+      "Bash(test:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(git status:*)",
@@ -21,7 +19,31 @@
       "Bash(git remote:*)",
       "Bash(git config --get:*)",
       "Bash(git rev-parse:*)",
-      "Bash(git merge-base:*)"
+      "Bash(git merge-base:*)",
+      "Bash(git check-ignore:*)",
+      "Bash(git worktree:*)",
+      "Bash(git ls-tree:*)",
+      "Bash(bun install)",
+      "Bash(bun test:*)",
+      "Bash(bun add:*)",
+      "Bash(bun run format:*)",
+      "Bash(bun run build:*)",
+      "Bash(bun:*)",
+      "Bash(devenv test:*)",
+      "Bash(tree:*)",
+      "Skill(superpowers:executing-plans)",
+      "Skill(superpowers:executing-plans:*)",
+      "Skill(superpowers:brainstorming:*)",
+      "Skill(superpowers:using-git-worktrees)",
+      "Skill(superpowers:using-git-worktrees:*)",
+      "Skill(superpowers:writing-plans)",
+      "Skill(superpowers:writing-plans:*)",
+      "Skill(superpowers:subagent-driven-development)",
+      "Skill(superpowers:subagent-driven-development:*)",
+      "Skill(superpowers:requesting-code-review)",
+      "Skill(superpowers:requesting-code-review:*)",
+      "Skill(superpowers:finishing-a-development-branch)",
+      "Skill(superpowers:finishing-a-development-branch:*)"
     ],
     "deny": [],
     "ask": [
@@ -34,5 +56,9 @@
       "Bash(git rebase:*)",
       "Bash(git merge:*)"
     ]
-  }
+  },
+  "enabledPlugins": {
+    "superpowers@superpowers-marketplace": true
+  },
+  "alwaysThinkingEnabled": true
 }
