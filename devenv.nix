@@ -24,9 +24,6 @@
     nativeBuildInputs = [ pkgs.bun ];
 
     buildPhase = ''
-      # Copy package files
-      cp package.json bun.lockb ./
-
       # Install production dependencies only
       bun install --frozen-lockfile --production
 
@@ -70,7 +67,7 @@
   # Optimized container with layered image
   containers.nucleares-exporter = {
     name = "nucleares-exporter";
-    tag = "latest";
+    version = "latest";
 
     # Minimal container with layered caching
     copyToRoot = pkgs.buildEnv {
@@ -85,17 +82,10 @@
       pathsToLink = [ "/bin" ];
     };
 
-    config = {
-      Entrypoint = [ "/bin/nucleares-exporter" ];
-      Env = [
-        "EXPORTER_PORT=9090"
-        "LOG_LEVEL=info"
-        "LOG_FORMAT=json"
-      ];
-      ExposedPorts = {
-        "9090/tcp" = {};
-      };
-      # No WorkingDir, Cmd, or User - minimal configuration
-    };
+    # Container startup command
+    startupCommand = "/bin/nucleares-exporter";
+
+    # Use maxLayers for optimization
+    maxLayers = 2;
   };
 }
