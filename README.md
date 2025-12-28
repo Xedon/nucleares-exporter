@@ -129,7 +129,7 @@ The complete stack includes Prometheus for metrics storage and Grafana for visua
 devenv shell build-container
 docker load < nucleares-exporter.tar.gz
 
-# Start all services
+# Start all services (automatically uses your current user UID/GID)
 docker-compose up -d
 
 # View logs
@@ -138,6 +138,8 @@ docker-compose logs -f
 # Stop stack
 docker-compose down
 ```
+
+**Note:** The stack automatically uses your current user's UID and GID to avoid permission issues with mounted volumes. The `UID` and `GID` environment variables are read from your shell.
 
 #### Access Services
 
