@@ -4,7 +4,7 @@ import { createLogger } from "@/logging/logger";
 
 describe("fetchBatchData", () => {
   test("fetches and validates data successfully", async () => {
-    const logger = createLogger({ level: "silent", format: "json" });
+    const logger = createLogger({ level: "error", format: "json" });
     const mockFetch = mock(() =>
       Promise.resolve(
         new Response(
@@ -29,7 +29,7 @@ describe("fetchBatchData", () => {
   });
 
   test("returns error on network failure", async () => {
-    const logger = createLogger({ level: "silent", format: "json" });
+    const logger = createLogger({ level: "error", format: "json" });
     const mockFetch = mock(() => Promise.reject(new Error("Network error")));
     global.fetch = mockFetch as any;
 
@@ -39,7 +39,7 @@ describe("fetchBatchData", () => {
   });
 
   test("returns error on HTTP error with invalid JSON", async () => {
-    const logger = createLogger({ level: "silent", format: "json" });
+    const logger = createLogger({ level: "error", format: "json" });
     const mockFetch = mock(() =>
       Promise.resolve(new Response("Service Unavailable", { status: 503 })),
     );
@@ -51,7 +51,7 @@ describe("fetchBatchData", () => {
   });
 
   test("returns error on invalid response data", async () => {
-    const logger = createLogger({ level: "silent", format: "json" });
+    const logger = createLogger({ level: "error", format: "json" });
     const mockFetch = mock(() =>
       Promise.resolve(new Response("invalid json", { status: 200 })),
     );
