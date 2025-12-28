@@ -77,9 +77,9 @@ The optimized build creates a minimal ~115-135MB container with:
 
 ```bash
 # Build container with Nix/devenv
-devenv container build nucleares-exporter
+devenv build outputs.nucleares-exporter-container
 
-# Load into Docker
+# Load into Docker (the result symlink points to the tarball)
 docker load < result
 ```
 
