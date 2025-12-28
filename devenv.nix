@@ -72,12 +72,13 @@
     name = "nucleares-exporter";
     tag = "latest";
 
-    # Use buildLayeredImage for optimal caching
+    # Minimal container with layered caching
     copyToRoot = pkgs.buildEnv {
       name = "image-root";
       paths = [
-        # Layer 1: Minimal glibc runtime (stable, ~5-10MB)
+        # Layer 1: Minimal runtime dependencies (stable, ~10-15MB)
         pkgs.glibc
+        pkgs.cacert  # SSL certificates for HTTPS
         # Layer 2: Compiled binary (changes frequently, ~100MB)
         config.outputs.nucleares-exporter-binary
       ];
