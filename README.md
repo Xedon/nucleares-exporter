@@ -76,14 +76,15 @@ The optimized build creates a minimal ~115-135MB container with:
 - Two-layer image for efficient caching
 
 ```bash
-# Build container with Nix/devenv (outputs tarball path)
-container_path=$(devenv build outputs.nucleares-exporter-container)
+# Build container (easy way - copies tarball to current directory)
+build-container
 
 # Load into Docker
-docker load < "$container_path"
+docker load < nucleares-exporter.tar.gz
 
-# Or in one line:
-docker load < $(devenv build outputs.nucleares-exporter-container)
+# Or build manually:
+container_path=$(devenv build outputs.nucleares-exporter-container)
+docker load < "$container_path"
 ```
 
 #### Using Docker Compose (Recommended)
